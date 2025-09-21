@@ -359,7 +359,7 @@ export default function PatentIdeaFlowPage() {
             <Switch
                 id="mode-switch"
                 checked={state.mode === 'agent'}
-                onCheckedChange={(checked) => setState(s => ({...initialState, idea: s.idea, mode: checked ? 'agent' : 'manual'}))}
+                onCheckedChange={(checked) => setState(s => ({...initialState, idea: s.idea, refinedIdea: s.idea, mode: checked ? 'agent' : 'manual'}))}
             />
             <Label htmlFor="mode-switch">Agent Mode</Label>
         </div>
@@ -416,7 +416,7 @@ export default function PatentIdeaFlowPage() {
 
           {state.view === 'problems' && (
              <div className="space-y-4">
-                <p className="text-muted-foreground" onContextMenu={(e) => handleContextMenu(e, state.idea)}>Original Idea: {state.idea}</p>
+                <p className="text-muted-foreground" onContextMenu={(e) => handleContextMenu(e, state.refinedIdea)}>Original Idea: {state.idea}</p>
                 <ProblemList
                     problems={state.problems}
                     selectedProblemId={state.selectedProblemId}
