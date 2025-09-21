@@ -11,6 +11,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { searchWeb, searchScholar, searchPatents } from './leverage-knowledge-tool-access';
 
 const AnalyzeSelectedSolutionInputSchema = z.object({
   ideaDescription: z.string().describe('The current idea description.'),
@@ -44,20 +45,17 @@ const analyzeSelectedSolutionPrompt = ai.definePrompt({
   name: 'analyzeSelectedSolutionPrompt',
   input: {schema: AnalyzeSelectedSolutionInputSchema},
   output: {schema: AnalyzeSelectedSolutionOutputSchema},
+  tools: [searchWeb, searchScholar, searchPatents],
   prompt: `You are an expert analyst, skilled at identifying the potential impacts of a proposed solution.
 
   Given the following idea description, problem, and solution, analyze the solution and identify its key benefits, potential risks, tradeoffs, and any additional problems it might introduce.
-  Leverage Google Search, Google Scholar, and patent databases to inform your analysis.
+  Leverage the available tools (Google Search, Google Scholar, and patent databases) to inform your analysis. Search for market trends, competing technologies, and relevant research to provide a comprehensive analysis.
 
   Idea Description: {{{ideaDescription}}}
   Problem: {{{problem}}}
   Solution: {{{solution}}}
 
-  Format your response as a JSON object with the following keys:
-  - benefits: An array of strings, each describing a key benefit of the solution.
-  - risks: An array of strings, each describing a potential risk associated with the solution.
-  - tradeoffs: An array of strings, each describing a tradeoff involved in implementing the solution.
-  - additionalProblems: An array of strings, each describing an additional problem introduced by the solution.`,
+  Format your response as a JSON object.`,
 });
 
 const analyzeSelectedSolutionFlow = ai.defineFlow(

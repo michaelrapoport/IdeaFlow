@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { searchPatents, searchScholar } from './leverage-knowledge-tool-access';
 
 const GeneratePotentialSolutionsInputSchema = z.object({
   problemDescription: z
@@ -50,41 +51,6 @@ export async function generatePotentialSolutions(
   return generatePotentialSolutionsFlow(input);
 }
 
-const searchPatents = ai.defineTool({
-    name: 'searchPatents',
-    description: 'Searches for patents related to the problem.',
-    inputSchema: z.object({ query: z.string() }),
-    outputSchema: z.array(z.object({
-        title: z.string(),
-        url: z.string().url(),
-        summary: z.string(),
-    })),
-}, async (input) => {
-    console.log(`Searching patents for: ${input.query}`);
-    // In a real implementation, this would call a patent search API.
-    return [
-        { title: `Patent for ${input.query}`, url: `https://patents.google.com/?q=${encodeURIComponent(input.query)}`, summary: `This is a mock patent summary about ${input.query}. It describes a novel method for addressing the core challenge by using advanced materials and a unique manufacturing process.` },
-    ];
-});
-
-const searchScholar = ai.defineTool({
-    name: 'searchScholar',
-    description: 'Searches for scholarly articles related to the problem.',
-    inputSchema: z.object({ query: z.string() }),
-    outputSchema: z.array(z.object({
-        title: z.string(),
-        url: z.string().url(),
-        summary: z.string(),
-    })),
-}, async (input) => {
-    console.log(`Searching scholar for: ${input.query}`);
-    // In a real implementation, this would call Google Scholar or another academic search API.
-    return [
-        { title: `Academic Paper on ${input.query}`, url: `https://scholar.google.com/scholar?q=${encodeURIComponent(input.query)}`, summary: `This is a mock scholar article summary about ${input.query}. It presents a study on the feasibility and impact of such solutions, with empirical data to support its conclusions.` },
-    ];
-});
-
-
 const prompt = ai.definePrompt({
   name: 'generatePotentialSolutionsPrompt',
   input: {schema: GeneratePotentialSolutionsInputSchema},
@@ -98,8 +64,8 @@ const prompt = ai.definePrompt({
   Problem: {{{problemDescription}}}
 
   1.  Generate a list of 3-5 potential solutions to the problem.
-  2.  Use the provided tools to search for existing patents and scholarly articles related to the problem description.
-  3.  If you find relevant work, populate the 'relatedWork' array. For each item, identify if it is a 'patent' or a 'publication'. If you find no relevant work, return an empty array for 'relatedWork'.
+  2.  Use the provided tools to search for existing patents and scholarly articles related to the problem description. Your search should be thorough.
+  3.  If you find relevant work, populate the 'relatedWork' array. For each item, identify if it is a 'patent' or a 'publication' based on the tool you used. If you find no relevant work, return an empty array for 'relatedWork'.
   
   Format your response as a single JSON object.
   `,
