@@ -53,7 +53,7 @@ export function AgentAnalysisView({ result, isLoading }: AgentAnalysisViewProps)
                         <AccordionTrigger className="px-4 text-lg font-semibold hover:no-underline">
                            Summary
                         </AccordionTrigger>
-                        <AccordionContent className="px-4 space-y-4">
+                        <AccordionContent className="px-4 pt-2 space-y-4">
                             <div>
                                 <h4 className="flex items-center gap-2 font-semibold"><Lightbulb className="w-4 h-4 text-yellow-400" />Identified Problem</h4>
                                 <p className="text-muted-foreground pl-6">{analysisSummary.problem}</p>
@@ -81,7 +81,7 @@ export function AgentAnalysisView({ result, isLoading }: AgentAnalysisViewProps)
                         <AccordionTrigger className="px-4 text-lg font-semibold hover:no-underline">
                            Agent's Thought Process
                         </AccordionTrigger>
-                        <AccordionContent className="px-4">
+                        <AccordionContent className="px-4 pt-2">
                            <ScrollArea className="h-48">
                             <div className="relative pl-6">
                                 <div className="absolute left-[30px] top-4 bottom-4 w-0.5 bg-border -translate-x-1/2"></div>
@@ -103,3 +103,5 @@ export function AgentAnalysisView({ result, isLoading }: AgentAnalysisViewProps)
         </Card>
     );
 }
+
+    

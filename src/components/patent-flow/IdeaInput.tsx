@@ -48,3 +48,5 @@ export function IdeaInput({ idea, onIdeaChange, onStart, isLoading, mode }: Idea
     </Card>
   );
 }
+
+    

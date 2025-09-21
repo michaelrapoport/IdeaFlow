@@ -42,7 +42,7 @@ export function AnalysisView({ analysis, isLoading, onContextMenu }: AnalysisVie
                   <span>{section.title}</span>
                 </div>
               </AccordionTrigger>
-              <AccordionContent className="px-4">
+              <AccordionContent className="px-4 pt-2">
                 <ul className="list-disc pl-5 space-y-2 text-muted-foreground" onContextMenu={(e) => onContextMenu(e, section.data.join(' '))}>
                   {section.data.map((item, i) => (
                     <li key={i} className="stagger-in" style={{ animationDelay: `${(index * 2 + i) * 50}ms` }}>{item}</li>
@@ -72,3 +72,5 @@ function AnalysisViewSkeleton() {
         </Card>
     );
 }
+
+    
