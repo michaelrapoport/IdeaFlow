@@ -29,6 +29,7 @@ export interface OverlayData {
   content: React.ReactNode;
 }
 
+export type View = 'idea' | 'problems' | 'solutions';
 
 export interface AppState {
   idea: string;
@@ -44,4 +45,6 @@ export interface AppState {
   };
   contextMenu: ContextMenuData | null;
   overlay: OverlayData | null;
+  history: AppState[];
+  view: View;
 }

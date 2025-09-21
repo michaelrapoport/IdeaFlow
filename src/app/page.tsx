@@ -15,6 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { ContextMenu } from '@/components/patent-flow/ContextMenu';
 import { Overlay } from '@/components/patent-flow/Overlay';
 import { LoadingSpinner } from '@/components/icons';
+import { ArrowLeft, Undo } from 'lucide-react';
 
 const initialState: AppState = {
   idea: '',
@@ -30,6 +31,8 @@ const initialState: AppState = {
   },
   contextMenu: null,
   overlay: null,
+  history: [],
+  view: 'idea',
 };
 
 export default function PatentIdeaFlowPage() {
@@ -39,6 +42,23 @@ export default function PatentIdeaFlowPage() {
   const handleIdeaChange = (newIdea: string) => {
     setState((prevState) => ({ ...prevState, idea: newIdea, refinedIdea: newIdea }));
   };
+
+  const saveToHistory = (currentState: AppState) => {
+    setState(s => ({...s, history: [...s.history, currentState]}));
+  };
+
+  const handleUndo = () => {
+    if (state.history.length > 0) {
+      const prevState = state.history[state.history.length - 1];
+      setState({
+        ...prevState,
+        history: state.history.slice(0, -1),
+      });
+      toast({ title: 'Undo Successful', description: 'Reverted to the previous state.' });
+    } else {
+      toast({ title: 'Cannot Undo', description: 'No history to revert to.', variant: 'destructive' });
+    }
+  }
 
   const handleStartRefinement = async () => {
     if (!state.idea.trim()) {
@@ -52,6 +72,7 @@ export default function PatentIdeaFlowPage() {
         setState((s) => ({
           ...s,
           problems: result.problems.map((p, i) => ({ id: `p-${i}`, description: p })),
+          view: 'problems',
         }));
       } else {
         toast({ title: "Error", description: result.error, variant: 'destructive' });
@@ -64,9 +85,12 @@ export default function PatentIdeaFlowPage() {
   };
 
   const handleSelectProblem = async (problemId: string) => {
-    if (state.selectedProblemId === problemId) return;
+    if (state.selectedProblemId === problemId) {
+        setState((s) => ({ ...s, view: 'solutions' }));
+        return;
+    }
 
-    setState((s) => ({ ...s, selectedProblemId: problemId, selectedSolutionId: null, isLoading: { ...s.isLoading, solutions: true } }));
+    setState((s) => ({ ...s, selectedProblemId: problemId, selectedSolutionId: null, isLoading: { ...s.isLoading, solutions: true }, view: 'solutions' }));
     
     const problem = state.problems.find(p => p.id === problemId);
     if (!problem) return;
@@ -129,6 +153,8 @@ export default function PatentIdeaFlowPage() {
   };
 
   const handleApplyChanges = () => {
+    saveToHistory(state);
+
     setState(s => ({...s, isLoading: {...s.isLoading, refinement: true}}));
     
     const problem = state.problems.find(p => p.id === state.selectedProblemId);
@@ -151,18 +177,13 @@ export default function PatentIdeaFlowPage() {
       ...s,
       refinedIdea: newRefinedIdea,
       problems: [...s.problems, ...newProblems],
-      selectedProblemId: newProblems.length > 0 ? newProblems[0].id : null,
+      selectedProblemId: null,
       selectedSolutionId: null,
-      isLoading: {...s.isLoading, refinement: false}
+      isLoading: {...s.isLoading, refinement: false},
+      view: 'problems',
     }));
 
     toast({ title: "Idea Refined!", description: "Changes have been applied. Ready for the next cycle." });
-
-    setTimeout(() => {
-        if (newProblems.length > 0) {
-            handleSelectProblem(newProblems[0].id);
-        }
-    }, 100);
   }
 
   const handleContextMenu = (e: React.MouseEvent, contextText: string) => {
@@ -204,6 +225,16 @@ export default function PatentIdeaFlowPage() {
     }
   };
 
+  const goBack = () => {
+    if (state.view === 'solutions') {
+      setState(s => ({ ...s, view: 'problems', selectedProblemId: null, selectedSolutionId: null }));
+    } else if (state.view === 'problems') {
+      // Potentially go back to idea, but this might reset everything.
+      // For now, let's just stay on problems view or clear it.
+      // Going back to 'idea' view would be:
+      // setState(initialState);
+    }
+  }
 
   const selectedProblem = state.problems.find(p => p.id === state.selectedProblemId);
   const selectedSolution = selectedProblem?.solutions?.find(s => s.id === state.selectedSolutionId);
@@ -213,60 +244,78 @@ export default function PatentIdeaFlowPage() {
       <Header />
       <main className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-8 p-4 sm:p-6 md:p-8">
         <div className="lg:overflow-y-auto lg:h-[calc(100vh-120px)] space-y-6 pr-4">
-          <Breadcrumbs
-            problem={selectedProblem}
-            solution={selectedSolution}
-          />
-
-          {state.problems.length === 0 ? (
+          <div className="flex justify-between items-center">
+            <Breadcrumbs
+              problem={selectedProblem}
+              solution={selectedSolution}
+              view={state.view}
+            />
+            <div className="flex items-center gap-2">
+              {state.history.length > 0 && (
+                <Button variant="ghost" size="sm" onClick={handleUndo}>
+                  <Undo className="mr-2 h-4 w-4" />
+                  Undo
+                </Button>
+              )}
+              {state.view === 'solutions' && (
+                <Button variant="outline" size="sm" onClick={goBack}>
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  Back to Problems
+                </Button>
+              )}
+            </div>
+          </div>
+          
+          {state.view === 'idea' && (
             <IdeaInput
               idea={state.idea}
               onIdeaChange={handleIdeaChange}
               onStart={handleStartRefinement}
               isLoading={state.isLoading.problems}
             />
-          ) : (
-            <>
-              <div className="space-y-4">
-                  <h2 className="text-2xl font-headline font-semibold text-primary">Refinement Workflow</h2>
-                  <p className="text-muted-foreground">Original Idea: {state.idea}</p>
-              </div>
+          )}
 
-              <ProblemList
-                problems={state.problems}
-                selectedProblemId={state.selectedProblemId}
-                onSelectProblem={handleSelectProblem}
-                isLoading={state.isLoading.problems}
+          {state.view === 'problems' && (
+             <div className="space-y-4">
+                <p className="text-muted-foreground">Original Idea: {state.idea}</p>
+                <ProblemList
+                    problems={state.problems}
+                    selectedProblemId={state.selectedProblemId}
+                    onSelectProblem={handleSelectProblem}
+                    isLoading={state.isLoading.problems}
+                    onContextMenu={handleContextMenu}
+                />
+            </div>
+          )}
+
+          {state.view === 'solutions' && selectedProblem && (
+            <>
+              <SolutionList
+                solutions={selectedProblem.solutions || []}
+                selectedSolutionId={state.selectedSolutionId}
+                onSelectSolution={handleSelectSolution}
+                isLoading={state.isLoading.solutions}
                 onContextMenu={handleContextMenu}
               />
+
+              {selectedSolution && (
+                <AnalysisView
+                  analysis={selectedSolution.analysis}
+                  isLoading={state.isLoading.analysis}
+                  onContextMenu={handleContextMenu}
+                />
+              )}
+
+              {selectedSolution?.analysis && (
+                <div className="flex justify-end pt-4">
+                  <Button onClick={handleApplyChanges} disabled={state.isLoading.refinement} size="lg">
+                    {state.isLoading.refinement ? "Applying..." : "Apply & Continue"}
+                  </Button>
+                </div>
+              )}
             </>
           )}
 
-          {selectedProblem && (
-            <SolutionList
-              solutions={selectedProblem.solutions || []}
-              selectedSolutionId={state.selectedSolutionId}
-              onSelectSolution={handleSelectSolution}
-              isLoading={state.isLoading.solutions}
-              onContextMenu={handleContextMenu}
-            />
-          )}
-
-          {selectedSolution && (
-            <AnalysisView
-              analysis={selectedSolution.analysis}
-              isLoading={state.isLoading.analysis}
-              onContextMenu={handleContextMenu}
-            />
-          )}
-
-          {selectedSolution?.analysis && (
-            <div className="flex justify-end pt-4">
-              <Button onClick={handleApplyChanges} disabled={state.isLoading.refinement} size="lg">
-                {state.isLoading.refinement ? "Applying..." : "Apply & Continue"}
-              </Button>
-            </div>
-          )}
         </div>
 
         <div className="relative h-[50vh] lg:h-full rounded-lg -mx-4 -my-4 sm:-mx-6 sm:-my-6 md:-mx-8 md:-my-8 lg:m-0">
