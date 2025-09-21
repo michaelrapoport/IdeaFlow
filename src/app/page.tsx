@@ -413,16 +413,16 @@ export default function PatentIdeaFlowPage() {
 
         <div className="relative h-[50vh] lg:h-full rounded-lg -mx-4 -my-4 sm:-mx-6 sm:-my-6 md:-mx-8 md:-my-8 lg:m-0">
           <Visualization />
-          <div className="absolute inset-x-4 top-4 bottom-4 lg:inset-x-8 lg:top-8 lg:bottom-8 z-20 pointer-events-auto flex flex-col gap-4">
+          <div className="absolute inset-x-4 top-4 bottom-4 lg:inset-x-8 lg:top-8 lg:bottom-8 z-20 pointer-events-none flex flex-col gap-4">
               {state.refinedIdea && state.idea !== state.refinedIdea && (
-                <div className="relative p-6 rounded-lg bg-black/40 backdrop-blur-sm border border-white/10 text-white/90 shadow-2xl flex-shrink-0">
+                <div className="relative p-6 rounded-lg bg-black/40 backdrop-blur-sm border border-white/10 text-white/90 shadow-2xl flex-shrink-0 pointer-events-auto">
                     <ScrollArea className="h-full max-h-[30vh]">
                         <h3 className="text-lg font-headline text-primary-foreground/80 mb-4">Refined Idea</h3>
                         <pre className="whitespace-pre-wrap text-sm font-body ">{state.refinedIdea}</pre>
                     </ScrollArea>
                 </div>
               )}
-              <div className="flex-grow min-h-0">
+              <div className="flex-grow min-h-0 pointer-events-auto">
                 <RelatedWorkList relatedWork={selectedProblem?.relatedWork} onSelectWork={onSelectRelatedWork} />
               </div>
           </div>

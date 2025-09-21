@@ -2,6 +2,7 @@ import { Book, FileText } from 'lucide-react';
 import type { RelatedWork } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { ScrollArea } from '../ui/scroll-area';
 
 interface RelatedWorkListProps {
   relatedWork: RelatedWork[] | undefined;
@@ -12,7 +13,7 @@ export function RelatedWorkList({ relatedWork, onSelectWork }: RelatedWorkListPr
   if (!relatedWork) return null;
 
   return (
-    <Card className="bg-black/40 backdrop-blur-sm border border-white/10 text-white/90 shadow-2xl">
+    <Card className="h-full bg-black/40 backdrop-blur-sm border border-white/10 text-white/90 shadow-2xl flex flex-col">
       <CardHeader>
         <CardTitle className="text-lg font-headline text-primary-foreground/80">Related Patents & Research</CardTitle>
         {relatedWork.length === 0 && (
@@ -20,7 +21,8 @@ export function RelatedWorkList({ relatedWork, onSelectWork }: RelatedWorkListPr
         )}
       </CardHeader>
       {relatedWork.length > 0 && (
-        <CardContent>
+        <CardContent className="flex-grow overflow-hidden">
+          <ScrollArea className="h-full">
             <div className="space-y-3">
             {relatedWork.map((work, index) => (
                 <div
@@ -41,6 +43,7 @@ export function RelatedWorkList({ relatedWork, onSelectWork }: RelatedWorkListPr
                 </div>
             ))}
             </div>
+            </ScrollArea>
         </CardContent>
       )}
     </Card>
