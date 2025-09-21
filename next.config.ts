@@ -30,6 +30,13 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  devIndicators: {
+    allowedDevOrigins: [
+        'http://localhost:9002',
+        'https://*.cloudworkstations.dev',
+        'https://*.firebase.studio'
+    ]
+  }
 };
 
 export default nextConfig;
