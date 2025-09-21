@@ -67,29 +67,6 @@ export interface OverlayData {
   content: React.ReactNode;
 }
 
-const ThoughtProcessStepSchema = z.object({
-    step: z.string().describe('The name of the step in the thought process.'),
-    summary: z.string().describe('A summary of what was done in this step.'),
-});
-
-export const AutonomousAgentOutputSchema = z.object({
-    refinedIdea: z.string().describe('The final refined idea after one full cycle of analysis.'),
-    thoughtProcess: z.array(ThoughtProcessStepSchema).describe('The step-by-step reasoning of the agent.'),
-    analysisSummary: z.object({
-        problem: z.string().describe('The key problem identified.'),
-        solution: z.string().describe('The solution that was applied.'),
-        benefits: z.array(z.string()).describe('The key benefits of the solution.'),
-        risks: z.array(z.string()).describe('The potential risks.'),
-    }).describe('A summary of the core analysis performed.')
-});
-export type AutonomousAgentOutput = z.infer<typeof AutonomousAgentOutputSchema>;
-export type AutonomousAgentResult = AutonomousAgentOutput;
-
-export const AutonomousAgentInputSchema = z.object({
-  ideaDescription: z.string().describe('The initial patent idea.'),
-});
-export type AutonomousAgentInput = z.infer<typeof AutonomousAgentInputSchema>;
-
 export const RefineIdeaInputSchema = z.object({
   ideaDescription: z.string().describe('The initial patent idea to refine.'),
   existingSolutions: z.array(ExistingSolutionSchema).describe('A list of existing solutions or concepts related to the idea.'),
@@ -222,8 +199,7 @@ export const AnalyzeSolutionOutputSchema = z.object({
 export type AnalyzeSolutionOutput = z.infer<typeof AnalyzeSolutionOutputSchema>;
 
 
-export type View = 'idea' | 'existing-solutions' | 'problems' | 'solutions' | 'agent-result';
-export type Mode = 'manual' | 'agent';
+export type View = 'idea' | 'existing-solutions' | 'problems' | 'solutions';
 
 export interface AppState {
   idea: string;
@@ -238,12 +214,9 @@ export interface AppState {
     analysis: boolean;
     refinement: boolean;
     existingSolutions: boolean;
-    agent: boolean;
   };
   contextMenu: ContextMenuData | null;
   overlay: OverlayData | null;
   history: AppState[];
   view: View;
-  agentResult: AutonomousAgentResult | null;
-  mode: Mode;
 }

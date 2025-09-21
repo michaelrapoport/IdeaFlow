@@ -2,29 +2,24 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { LoadingSpinner } from '@/components/icons';
-import { Zap } from 'lucide-react';
+import { Wand2 } from 'lucide-react';
 
 interface IdeaInputProps {
   idea: string;
   onIdeaChange: (idea: string) => void;
   onStart: () => void;
   isLoading: boolean;
-  mode: 'manual' | 'agent';
 }
 
-export function IdeaInput({ idea, onIdeaChange, onStart, isLoading, mode }: IdeaInputProps) {
-  const isAgentMode = mode === 'agent';
+export function IdeaInput({ idea, onIdeaChange, onStart, isLoading }: IdeaInputProps) {
   return (
     <Card className="float-animation bg-card/80 backdrop-blur-sm border-primary/20 shadow-xl shadow-primary/10">
       <CardHeader>
         <CardTitle className="text-2xl font-headline text-primary">
-          {isAgentMode ? "Autonomous Agent Analysis" : "Start Your Innovation Journey"}
+          Start Your Innovation Journey
         </CardTitle>
         <CardDescription>
-            {isAgentMode 
-                ? "Let the AI agent perform a full, autonomous analysis of your idea."
-                : "Enter your patent idea below to begin the AI-powered refinement process."
-            }
+          Enter your patent idea below to begin the AI-powered refinement process.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -39,14 +34,12 @@ export function IdeaInput({ idea, onIdeaChange, onStart, isLoading, mode }: Idea
       <CardFooter>
         <Button onClick={onStart} disabled={isLoading || !idea.trim()} size="lg" className="w-full">
           {isLoading ? (
-            <><LoadingSpinner className="mr-2" /> {isAgentMode ? "Agent is thinking..." : "Analyzing..."}</>
+            <><LoadingSpinner className="mr-2" /> Analyzing...</>
           ) : (
-            isAgentMode ? <><Zap className="mr-2" />Run Agentic Analysis</> : 'Start Manual Analysis'
+            <><Wand2 className="mr-2" />Start Analysis</>
           )}
         </Button>
       </CardFooter>
     </Card>
   );
 }
-
-    

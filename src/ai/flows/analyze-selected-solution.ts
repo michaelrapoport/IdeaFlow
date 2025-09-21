@@ -29,7 +29,7 @@ const analyzeSelectedSolutionPrompt = ai.definePrompt({
   prompt: `You are an expert analyst, skilled at identifying the potential impacts of a proposed solution.
 
   Given the following idea description, problem, and solution, analyze the solution and identify its key benefits, potential risks, tradeoffs, and any additional problems it might introduce.
-  Leverage the available tools (Google Search, Google Scholar, and patent databases) to inform your analysis. Search for market trends, competing technologies, and relevant research to provide a comprehensive analysis.
+  You MUST leverage the available tools (Google Search, Google Scholar, and patent databases) to inform your analysis. Search for market trends, competing technologies, and relevant research to provide a comprehensive analysis.
 
   Idea Description: {{{ideaDescription}}}
   Problem: {{{problem}}}
@@ -49,3 +49,4 @@ const analyzeSelectedSolutionFlow = ai.defineFlow(
     return output!;
   }
 );
+

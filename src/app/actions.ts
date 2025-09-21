@@ -6,20 +6,9 @@ import { analyzeSelectedSolution } from '@/ai/flows/analyze-selected-solution';
 import { defineWord, explainWord } from '@/ai/flows/define-and-explain-word';
 import { findExistingSolutions } from '@/ai/flows/find-existing-solutions';
 import { refineIdea } from '@/ai/flows/refine-idea';
-import { runAutonomousAgent } from '@/ai/flows/autonomous-agent';
-import type { Analysis, ExistingSolution, RelatedWork, AutonomousAgentOutput, Problem } from '@/lib/types';
+import type { Analysis, ExistingSolution, RelatedWork, Problem } from '@/lib/types';
 
 type ActionResult<T> = { success: true; data: T } | { success: false; error: string };
-
-export async function runAutonomousAgentAction(ideaDescription: string): Promise<ActionResult<{ agentResult: AutonomousAgentOutput }>> {
-  try {
-    const output = await runAutonomousAgent({ ideaDescription });
-    return { success: true, data: { agentResult: output } };
-  } catch (e) {
-    console.error(e);
-    return { success: false, error: 'The autonomous agent failed to complete the analysis.' };
-  }
-}
 
 export async function refineIdeaAction(ideaDescription: string, existingSolutions: ExistingSolution[]): Promise<ActionResult<{ refinedIdea: string }>> {
   try {

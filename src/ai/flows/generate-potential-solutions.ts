@@ -9,7 +9,7 @@
  */
 
 import {ai} from '@/ai/genkit';
-import { searchPatents, searchScholar } from './leverage-knowledge-tool-access';
+import { searchWeb, searchPatents, searchScholar } from './leverage-knowledge-tool-access';
 import type { GeneratePotentialSolutionsInput, GeneratePotentialSolutionsOutput } from '@/lib/types';
 import { GeneratePotentialSolutionsInputSchema, GeneratePotentialSolutionsOutputSchema } from '@/lib/types';
 
@@ -24,7 +24,7 @@ const prompt = ai.definePrompt({
   name: 'generatePotentialSolutionsPrompt',
   input: {schema: GeneratePotentialSolutionsInputSchema},
   output: {schema: GeneratePotentialSolutionsOutputSchema},
-  tools: [searchPatents, searchScholar],
+  tools: [searchWeb, searchPatents, searchScholar],
   prompt: `You are an expert innovation consultant.
 
   Given the following problem description related to a patent idea:
@@ -32,8 +32,8 @@ const prompt = ai.definePrompt({
   Idea Description: {{{ideaDescription}}}
   Problem: {{{problemDescription}}}
 
-  1.  Generate a list of 3-5 potential solutions to the problem.
-  2.  Use the provided tools to search for existing patents and scholarly articles related to the problem description. Your search should be thorough.
+  1.  Generate a list of 3-5 potential solutions to the problem. Your solutions should be creative and grounded in technical feasibility.
+  2.  You MUST use the provided tools to search for existing patents, scholarly articles and web results related to the problem description. Your search should be thorough to uncover related work.
   3.  If you find relevant work, populate the 'relatedWork' array. For each item, identify if it is a 'patent' or a 'publication' based on the tool you used. If you find no relevant work, return an empty array for 'relatedWork'.
   
   Format your response as a single JSON object.
@@ -51,3 +51,4 @@ const generatePotentialSolutionsFlow = ai.defineFlow(
     return output!;
   }
 );
+

@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import type { AppState, Problem, Solution, ContextMenuData, OverlayData, RelatedWork, ExistingSolution, AutonomousAgentResult } from '@/lib/types';
-import { getInitialProblemsAction, getSolutionsAction, getAnalysisAction, defineWordAction, explainWordAction, getExistingSolutionsAction, refineIdeaAction, runAutonomousAgentAction } from './actions';
+import type { AppState, Problem, Solution, ContextMenuData, OverlayData, RelatedWork, ExistingSolution } from '@/lib/types';
+import { getInitialProblemsAction, getSolutionsAction, getAnalysisAction, defineWordAction, explainWordAction, getExistingSolutionsAction, refineIdeaAction } from './actions';
 import { Header } from '@/components/patent-flow/Header';
 import { Breadcrumbs } from '@/components/patent-flow/Breadcrumbs';
 import { IdeaInput } from '@/components/patent-flow/IdeaInput';
@@ -19,9 +19,6 @@ import { ArrowLeft, Undo } from 'lucide-react';
 import { RelatedWorkList } from '@/components/patent-flow/RelatedWorkList';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ExistingSolutionsList } from '@/components/patent-flow/ExistingSolutionsList';
-import { AgentAnalysisView } from '@/components/patent-flow/AgentAnalysisView';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
 
 const initialState: AppState = {
   idea: '',
@@ -36,14 +33,11 @@ const initialState: AppState = {
     analysis: false,
     refinement: false,
     existingSolutions: false,
-    agent: false,
   },
   contextMenu: null,
   overlay: null,
   history: [],
   view: 'idea',
-  agentResult: null,
-  mode: 'manual',
 };
 
 export default function PatentIdeaFlowPage() {
@@ -71,7 +65,7 @@ export default function PatentIdeaFlowPage() {
     }
   }
 
-  const handleStartManualAnalysis = async () => {
+  const handleStartAnalysis = async () => {
     if (!state.idea.trim()) {
       toast({ title: "Idea is empty", description: "Please enter your patent idea.", variant: 'destructive' });
       return;
@@ -93,32 +87,6 @@ export default function PatentIdeaFlowPage() {
       toast({ title: "Error", description: "Failed to find existing solutions.", variant: 'destructive' });
     } finally {
       setState((s) => ({ ...s, isLoading: { ...s.isLoading, existingSolutions: false } }));
-    }
-  };
-
-  const handleRunAgent = async () => {
-    if (!state.idea.trim()) {
-      toast({ title: "Idea is empty", description: "Please enter your patent idea.", variant: 'destructive' });
-      return;
-    }
-    saveToHistory(state);
-    setState(s => ({ ...s, isLoading: { ...s.isLoading, agent: true } }));
-    try {
-      const result = await runAutonomousAgentAction(state.idea);
-      if (result.success) {
-        setState(s => ({
-          ...s,
-          agentResult: result.data.agentResult,
-          refinedIdea: result.data.agentResult.refinedIdea,
-          view: 'agent-result',
-        }));
-      } else {
-        toast({ title: "Error", description: result.error, variant: 'destructive' });
-      }
-    } catch (error) {
-      toast({ title: "Error", description: "Agent analysis failed.", variant: 'destructive' });
-    } finally {
-      setState(s => ({ ...s, isLoading: { ...s.isLoading, agent: false } }));
     }
   };
 
@@ -354,16 +322,7 @@ export default function PatentIdeaFlowPage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground font-body" onClick={closeContextMenu}>
-      <Header>
-        <div className="flex items-center space-x-2">
-            <Switch
-                id="mode-switch"
-                checked={state.mode === 'agent'}
-                onCheckedChange={(checked) => setState(s => ({...initialState, idea: s.idea, refinedIdea: s.idea, mode: checked ? 'agent' : 'manual'}))}
-            />
-            <Label htmlFor="mode-switch">Agent Mode</Label>
-        </div>
-      </Header>
+      <Header />
       <main className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-8 p-4 sm:p-6 md:p-8">
         <div className="lg:overflow-y-auto lg:h-[calc(100vh-120px)] space-y-6 pr-4">
           <div className="flex justify-between items-center">
@@ -392,9 +351,8 @@ export default function PatentIdeaFlowPage() {
             <IdeaInput
               idea={state.idea}
               onIdeaChange={handleIdeaChange}
-              onStart={state.mode === 'agent' ? handleRunAgent : handleStartManualAnalysis}
-              isLoading={state.mode === 'agent' ? state.isLoading.agent : state.isLoading.existingSolutions}
-              mode={state.mode}
+              onStart={handleStartAnalysis}
+              isLoading={state.isLoading.existingSolutions}
             />
           )}
 
@@ -408,10 +366,6 @@ export default function PatentIdeaFlowPage() {
               onRefineIdea={handleRefineIdea}
               isRefining={state.isLoading.refinement}
             />
-          )}
-
-          {state.view === 'agent-result' && (
-            <AgentAnalysisView result={state.agentResult} isLoading={state.isLoading.agent} />
           )}
 
           {state.view === 'problems' && (
@@ -479,5 +433,3 @@ export default function PatentIdeaFlowPage() {
     </div>
   );
 }
-
-    
