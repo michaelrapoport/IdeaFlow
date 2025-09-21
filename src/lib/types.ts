@@ -12,6 +12,12 @@ export interface RelatedWork {
   type: 'patent' | 'publication';
 }
 
+export interface ExistingSolution {
+  title: string;
+  description: string;
+  type: 'product' | 'research' | 'patent' | 'concept';
+}
+
 export interface Solution {
   id:string;
   description: string;
@@ -37,12 +43,13 @@ export interface OverlayData {
   content: React.ReactNode;
 }
 
-export type View = 'idea' | 'problems' | 'solutions';
+export type View = 'idea' | 'existing-solutions' | 'problems' | 'solutions';
 
 export interface AppState {
   idea: string;
   refinedIdea: string;
   problems: Problem[];
+  existingSolutions: ExistingSolution[];
   selectedProblemId: string | null;
   selectedSolutionId: string | null;
   isLoading: {
@@ -50,6 +57,7 @@ export interface AppState {
     solutions: boolean;
     analysis: boolean;
     refinement: boolean;
+    existingSolutions: boolean;
   };
   contextMenu: ContextMenuData | null;
   overlay: OverlayData | null;

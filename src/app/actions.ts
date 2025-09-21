@@ -4,9 +4,20 @@ import { generateInitialProblems } from '@/ai/flows/generate-initial-problems';
 import { generatePotentialSolutions } from '@/ai/flows/generate-potential-solutions';
 import { analyzeSelectedSolution } from '@/ai/flows/analyze-selected-solution';
 import { defineWord, explainWord } from '@/ai/flows/define-and-explain-word';
-import { Analysis, RelatedWork } from '@/lib/types';
+import { findExistingSolutions } from '@/ai/flows/find-existing-solutions';
+import { Analysis, ExistingSolution, RelatedWork } from '@/lib/types';
 
 type ActionResult<T> = { success: true; data: T } | { success: false; error: string };
+
+export async function getExistingSolutionsAction(ideaDescription: string): Promise<ActionResult<{ existingSolutions: ExistingSolution[] }>> {
+  try {
+    const output = await findExistingSolutions({ ideaDescription });
+    return { success: true, data: { existingSolutions: output.existingSolutions } };
+  } catch (e) {
+    console.error(e);
+    return { success: false, error: 'Failed to find existing solutions.' };
+  }
+}
 
 export async function getInitialProblemsAction(ideaDescription: string): Promise<ActionResult<{ problems: string[] }>> {
   try {

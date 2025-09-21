@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import type { AppState, Problem, Solution, ContextMenuData, OverlayData, RelatedWork } from '@/lib/types';
-import { getInitialProblemsAction, getSolutionsAction, getAnalysisAction, defineWordAction, explainWordAction } from './actions';
+import type { AppState, Problem, Solution, ContextMenuData, OverlayData, RelatedWork, ExistingSolution } from '@/lib/types';
+import { getInitialProblemsAction, getSolutionsAction, getAnalysisAction, defineWordAction, explainWordAction, getExistingSolutionsAction } from './actions';
 import { Header } from '@/components/patent-flow/Header';
 import { Breadcrumbs } from '@/components/patent-flow/Breadcrumbs';
 import { IdeaInput } from '@/components/patent-flow/IdeaInput';
@@ -18,11 +18,13 @@ import { LoadingSpinner } from '@/components/icons';
 import { ArrowLeft, Undo } from 'lucide-react';
 import { RelatedWorkList } from '@/components/patent-flow/RelatedWorkList';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { ExistingSolutionsList } from '@/components/patent-flow/ExistingSolutionsList';
 
 const initialState: AppState = {
   idea: '',
   refinedIdea: '',
   problems: [],
+  existingSolutions: [],
   selectedProblemId: null,
   selectedSolutionId: null,
   isLoading: {
@@ -30,6 +32,7 @@ const initialState: AppState = {
     solutions: false,
     analysis: false,
     refinement: false,
+    existingSolutions: false,
   },
   contextMenu: null,
   overlay: null,
@@ -62,14 +65,34 @@ export default function PatentIdeaFlowPage() {
     }
   }
 
-  const handleStartRefinement = async () => {
+  const handleStartAnalysis = async () => {
     if (!state.idea.trim()) {
       toast({ title: "Idea is empty", description: "Please enter your patent idea.", variant: 'destructive' });
       return;
     }
+    setState((s) => ({ ...s, isLoading: { ...s.isLoading, existingSolutions: true } }));
+    try {
+      const result = await getExistingSolutionsAction(state.idea);
+      if (result.success) {
+        setState((s) => ({
+          ...s,
+          existingSolutions: result.data.existingSolutions,
+          view: 'existing-solutions',
+        }));
+      } else {
+        toast({ title: "Error", description: result.error, variant: 'destructive' });
+      }
+    } catch (error) {
+      toast({ title: "Error", description: "Failed to find existing solutions.", variant: 'destructive' });
+    } finally {
+      setState((s) => ({ ...s, isLoading: { ...s.isLoading, existingSolutions: false } }));
+    }
+  };
+  
+  const handleProceedToProblems = async () => {
     setState((s) => ({ ...s, isLoading: { ...s.isLoading, problems: true } }));
     try {
-      const result = await getInitialProblemsAction(state.idea);
+      const result = await getInitialProblemsAction(state.refinedIdea);
       if (result.success) {
         setState((s) => ({
           ...s,
@@ -248,14 +271,28 @@ export default function PatentIdeaFlowPage() {
     }));
   };
 
+  const onSelectExistingSolution = (solution: ExistingSolution) => {
+    setState(s => ({
+      ...s,
+      overlay: {
+        title: solution.title,
+        content: (
+          <div className="space-y-4">
+            <p className="text-sm font-medium text-muted-foreground">{solution.type}</p>
+            <p>{solution.description}</p>
+          </div>
+        ),
+      },
+    }));
+  };
+
   const goBack = () => {
     if (state.view === 'solutions') {
       setState(s => ({ ...s, view: 'problems', selectedProblemId: null, selectedSolutionId: null }));
     } else if (state.view === 'problems') {
-      // Potentially go back to idea, but this might reset everything.
-      // For now, let's just stay on problems view or clear it.
-      // Going back to 'idea' view would be:
-      // setState(initialState);
+      setState(s => ({ ...s, view: 'existing-solutions' }));
+    } else if (state.view === 'existing-solutions') {
+      setState(s => ({...s, view: 'idea', existingSolutions: []}))
     }
   }
 
@@ -280,10 +317,10 @@ export default function PatentIdeaFlowPage() {
                   Undo
                 </Button>
               )}
-              {state.view === 'solutions' && (
+              {state.view !== 'idea' && (
                 <Button variant="outline" size="sm" onClick={goBack}>
                   <ArrowLeft className="mr-2 h-4 w-4" />
-                  Back to Problems
+                  Back
                 </Button>
               )}
             </div>
@@ -293,14 +330,24 @@ export default function PatentIdeaFlowPage() {
             <IdeaInput
               idea={state.idea}
               onIdeaChange={handleIdeaChange}
-              onStart={handleStartRefinement}
-              isLoading={state.isLoading.problems}
+              onStart={handleStartAnalysis}
+              isLoading={state.isLoading.existingSolutions}
+            />
+          )}
+
+          {state.view === 'existing-solutions' && (
+            <ExistingSolutionsList
+              solutions={state.existingSolutions}
+              isLoading={state.isLoading.existingSolutions}
+              onProceed={handleProceedToProblems}
+              onSelectSolution={onSelectExistingSolution}
+              isProcessingNextStep={state.isLoading.problems}
             />
           )}
 
           {state.view === 'problems' && (
              <div className="space-y-4">
-                <p className="text-muted-foreground">Original Idea: {state.idea}</p>
+                <p className="text-muted-foreground" onContextMenu={(e) => handleContextMenu(e, state.idea)}>Original Idea: {state.idea}</p>
                 <ProblemList
                     problems={state.problems}
                     selectedProblemId={state.selectedProblemId}

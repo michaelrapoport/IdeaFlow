@@ -7,3 +7,4 @@ import '@/ai/flows/analyze-selected-solution.ts';
 import '@/ai/flows/generate-initial-problems.ts';
 import '@/ai/flows/generate-potential-solutions.ts';
 import '@/ai/flows/define-and-explain-word.ts';
+import '@/ai/flows/find-existing-solutions.ts';

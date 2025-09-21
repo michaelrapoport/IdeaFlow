@@ -18,6 +18,14 @@ export function Breadcrumbs({ problem, solution, view }: BreadcrumbsProps) {
   return (
     <nav className="flex items-center space-x-2" aria-label="Breadcrumb">
       {breadcrumbItem('Idea', view === 'idea')}
+
+      {(view === 'existing-solutions' || view === 'problems' || view === 'solutions') && (
+        <>
+            <ChevronRight className="h-4 w-4 text-muted-foreground" />
+            {breadcrumbItem('Existing Solutions', view === 'existing-solutions')}
+        </>
+      )}
+
       {(view === 'problems' || view === 'solutions') && (
           <>
             <ChevronRight className="h-4 w-4 text-muted-foreground" />

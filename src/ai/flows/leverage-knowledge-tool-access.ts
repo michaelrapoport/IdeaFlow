@@ -21,7 +21,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 // Define tool schemas and implementations
-const searchWeb = ai.defineTool({
+export const searchWeb = ai.defineTool({
   name: 'searchWeb',
   description: 'Performs a web search using Google Search and returns relevant results.',
   inputSchema: z.object({
@@ -33,7 +33,7 @@ const searchWeb = ai.defineTool({
   return `Search results for: ${input.query} (This is a simulated result)`;
 });
 
-const searchScholar = ai.defineTool({
+export const searchScholar = ai.defineTool({
   name: 'searchScholar',
   description: 'Searches Google Scholar for academic papers and research related to the query.',
   inputSchema: z.object({
@@ -45,7 +45,7 @@ const searchScholar = ai.defineTool({
   return `Scholar results for: ${input.query} (This is a simulated result)`;
 });
 
-const searchPatents = ai.defineTool({
+export const searchPatents = ai.defineTool({
   name: 'searchPatents',
   description: 'Searches a patent database for existing patents related to the idea or solution.',
   inputSchema: z.object({
@@ -166,5 +166,3 @@ export async function generateSolutions(input: GenerateSolutionsInput): Promise<
 export async function analyzeSolution(input: AnalyzeSolutionInput): Promise<AnalyzeSolutionOutput> {
   return analyzeSolutionFlow(input);
 }
-
-
