@@ -8,9 +8,10 @@ import { cn } from '@/lib/utils';
 interface AnalysisViewProps {
   analysis: Analysis | null | undefined;
   isLoading: boolean;
+  onContextMenu: (e: React.MouseEvent, contextText: string) => void;
 }
 
-export function AnalysisView({ analysis, isLoading }: AnalysisViewProps) {
+export function AnalysisView({ analysis, isLoading, onContextMenu }: AnalysisViewProps) {
   if (isLoading) {
     return <AnalysisViewSkeleton />;
   }
@@ -42,7 +43,7 @@ export function AnalysisView({ analysis, isLoading }: AnalysisViewProps) {
                 </div>
               </AccordionTrigger>
               <AccordionContent className="px-4">
-                <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
+                <ul className="list-disc pl-5 space-y-2 text-muted-foreground" onContextMenu={(e) => onContextMenu(e, section.data.join(' '))}>
                   {section.data.map((item, i) => (
                     <li key={i} className="stagger-in" style={{ animationDelay: `${(index * 2 + i) * 50}ms` }}>{item}</li>
                   ))}

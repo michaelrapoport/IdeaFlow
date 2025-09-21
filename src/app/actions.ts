@@ -3,6 +3,7 @@
 import { generateInitialProblems } from '@/ai/flows/generate-initial-problems';
 import { generatePotentialSolutions } from '@/ai/flows/generate-potential-solutions';
 import { analyzeSelectedSolution } from '@/ai/flows/analyze-selected-solution';
+import { defineWord, explainWord } from '@/ai/flows/define-and-explain-word';
 import { Analysis } from '@/lib/types';
 
 type ActionResult<T> = { success: true; [key: string]: T } | { success: false; error: string };
@@ -34,5 +35,25 @@ export async function getAnalysisAction(solution: string, problem: string, ideaD
   } catch (e) {
     console.error(e);
     return { success: false, error: 'Failed to generate solution analysis.' };
+  }
+}
+
+export async function defineWordAction(word: string, context: string): Promise<ActionResult<{ result: string }>> {
+  try {
+    const output = await defineWord({ word, context });
+    return { success: true, result: output.result };
+  } catch (e) {
+    console.error(e);
+    return { success: false, error: 'Failed to define word.' };
+  }
+}
+
+export async function explainWordAction(word: string, context: string): Promise<ActionResult<{ result: string }>> {
+  try {
+    const output = await explainWord({ word, context });
+    return { success: true, result: output.result };
+  } catch (e) {
+    console.error(e);
+    return { success: false, error: 'Failed to explain word.' };
   }
 }

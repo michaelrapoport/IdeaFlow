@@ -17,6 +17,19 @@ export interface Problem {
   solutions?: Solution[];
 }
 
+export interface ContextMenuData {
+  x: number;
+  y: number;
+  word: string;
+  contextText: string;
+}
+
+export interface OverlayData {
+  title: string;
+  content: React.ReactNode;
+}
+
+
 export interface AppState {
   idea: string;
   refinedIdea: string;
@@ -29,4 +42,6 @@ export interface AppState {
     analysis: boolean;
     refinement: boolean;
   };
+  contextMenu: ContextMenuData | null;
+  overlay: OverlayData | null;
 }

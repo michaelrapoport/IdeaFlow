@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import type { AppState, Problem, Solution } from '@/lib/types';
-import { getInitialProblemsAction, getSolutionsAction, getAnalysisAction } from './actions';
+import type { AppState, Problem, Solution, ContextMenuData, OverlayData } from '@/lib/types';
+import { getInitialProblemsAction, getSolutionsAction, getAnalysisAction, defineWordAction, explainWordAction } from './actions';
 import { Header } from '@/components/patent-flow/Header';
 import { Breadcrumbs } from '@/components/patent-flow/Breadcrumbs';
 import { IdeaInput } from '@/components/patent-flow/IdeaInput';
@@ -12,6 +12,9 @@ import { AnalysisView } from '@/components/patent-flow/AnalysisView';
 import { Visualization } from '@/components/patent-flow/Visualization';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { ContextMenu } from '@/components/patent-flow/ContextMenu';
+import { Overlay } from '@/components/patent-flow/Overlay';
+import { LoadingSpinner } from '@/components/icons';
 
 const initialState: AppState = {
   idea: '',
@@ -25,6 +28,8 @@ const initialState: AppState = {
     analysis: false,
     refinement: false,
   },
+  contextMenu: null,
+  overlay: null,
 };
 
 export default function PatentIdeaFlowPage() {
@@ -66,7 +71,6 @@ export default function PatentIdeaFlowPage() {
     const problem = state.problems.find(p => p.id === problemId);
     if (!problem) return;
     
-    // Use cached solutions if available
     if (problem.solutions) {
       setState((s) => ({ ...s, isLoading: { ...s.isLoading, solutions: false } }));
       return;
@@ -99,7 +103,6 @@ export default function PatentIdeaFlowPage() {
 
     if(!problem || !solution) return;
     
-    // Use cached analysis if available
     if (solution.analysis) {
       setState((s) => ({ ...s, isLoading: { ...s.isLoading, analysis: false } }));
       return;
@@ -162,11 +165,51 @@ export default function PatentIdeaFlowPage() {
     }, 100);
   }
 
+  const handleContextMenu = (e: React.MouseEvent, contextText: string) => {
+    e.preventDefault();
+    const selection = window.getSelection();
+    const word = selection?.toString().trim();
+    if (word) {
+      setState(s => ({ ...s, contextMenu: { x: e.clientX, y: e.clientY, word, contextText } }));
+    }
+  };
+
+  const closeContextMenu = () => {
+    setState(s => ({ ...s, contextMenu: null }));
+  };
+
+  const closeOverlay = () => {
+    setState(s => ({ ...s, overlay: null }));
+  };
+
+  const onDefine = async (data: ContextMenuData) => {
+    closeContextMenu();
+    setState(s => ({ ...s, overlay: { title: `Defining "${data.word}"`, content: <LoadingSpinner className="mx-auto" /> } }));
+    const result = await defineWordAction(data.word, data.contextText);
+    if (result.success) {
+      setState(s => ({ ...s, overlay: { title: `Definition of "${data.word}"`, content: result.result } }));
+    } else {
+      setState(s => ({ ...s, overlay: { title: 'Error', content: result.error } }));
+    }
+  };
+
+  const onExplain = async (data: ContextMenuData) => {
+    closeContextMenu();
+    setState(s => ({ ...s, overlay: { title: `Explaining "${data.word}"`, content: <LoadingSpinner className="mx-auto" /> } }));
+    const result = await explainWordAction(data.word, data.contextText);
+    if (result.success) {
+      setState(s => ({ ...s, overlay: { title: `Explanation of "${data.word}"`, content: result.result } }));
+    } else {
+      setState(s => ({ ...s, overlay: { title: 'Error', content: result.error } }));
+    }
+  };
+
+
   const selectedProblem = state.problems.find(p => p.id === state.selectedProblemId);
   const selectedSolution = selectedProblem?.solutions?.find(s => s.id === state.selectedSolutionId);
 
   return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground font-body">
+    <div className="flex flex-col min-h-screen bg-background text-foreground font-body" onClick={closeContextMenu}>
       <Header />
       <main className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-8 p-4 sm:p-6 md:p-8">
         <div className="lg:overflow-y-auto lg:h-[calc(100vh-120px)] space-y-6 pr-4">
@@ -194,6 +237,7 @@ export default function PatentIdeaFlowPage() {
                 selectedProblemId={state.selectedProblemId}
                 onSelectProblem={handleSelectProblem}
                 isLoading={state.isLoading.problems}
+                onContextMenu={handleContextMenu}
               />
             </>
           )}
@@ -204,6 +248,7 @@ export default function PatentIdeaFlowPage() {
               selectedSolutionId={state.selectedSolutionId}
               onSelectSolution={handleSelectSolution}
               isLoading={state.isLoading.solutions}
+              onContextMenu={handleContextMenu}
             />
           )}
 
@@ -211,6 +256,7 @@ export default function PatentIdeaFlowPage() {
             <AnalysisView
               analysis={selectedSolution.analysis}
               isLoading={state.isLoading.analysis}
+              onContextMenu={handleContextMenu}
             />
           )}
 
@@ -227,6 +273,8 @@ export default function PatentIdeaFlowPage() {
           <Visualization ideaText={state.refinedIdea} />
         </div>
       </main>
+      {state.contextMenu && <ContextMenu {...state.contextMenu} onDefine={onDefine} onExplain={onExplain} />}
+      {state.overlay && <Overlay {...state.overlay} onClose={closeOverlay} />}
     </div>
   );
 }

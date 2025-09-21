@@ -10,9 +10,10 @@ interface ProblemListProps {
   selectedProblemId: string | null;
   onSelectProblem: (problemId: string) => void;
   isLoading: boolean;
+  onContextMenu: (e: React.MouseEvent, contextText: string) => void;
 }
 
-export function ProblemList({ problems, selectedProblemId, onSelectProblem, isLoading }: ProblemListProps) {
+export function ProblemList({ problems, selectedProblemId, onSelectProblem, isLoading, onContextMenu }: ProblemListProps) {
   if (isLoading) {
     return <ProblemListSkeleton />;
   }
@@ -33,13 +34,14 @@ export function ProblemList({ problems, selectedProblemId, onSelectProblem, isLo
                 <TooltipTrigger asChild>
                   <div
                     onClick={() => onSelectProblem(problem.id)}
+                    onContextMenu={(e) => onContextMenu(e, problem.description)}
                     className={cn(
                       'p-4 rounded-lg border cursor-pointer transition-all duration-300 stagger-in bg-background/50 hover:border-accent hover:shadow-lg hover:shadow-accent/10',
                       selectedProblemId === problem.id ? 'border-accent glow-shadow' : 'border-border'
                     )}
                     style={{ animationDelay: `${index * 100}ms` }}
                   >
-                    <p className="font-medium truncate">{problem.description}</p>
+                    <p className="font-medium line-clamp-2">{problem.description}</p>
                   </div>
                 </TooltipTrigger>
                 <TooltipContent side="top" align="start">
@@ -65,7 +67,7 @@ function ProblemListSkeleton() {
       </CardHeader>
       <CardContent className="space-y-3">
         {[...Array(3)].map((_, i) => (
-          <Skeleton key={i} className="h-14 w-full" />
+          <Skeleton key={i} className="h-16 w-full" />
         ))}
       </CardContent>
     </Card>
