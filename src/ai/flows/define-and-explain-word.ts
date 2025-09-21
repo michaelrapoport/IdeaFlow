@@ -10,18 +10,9 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import type { WordInput, WordOutput } from '@/lib/types';
+import { WordInputSchema, WordOutputSchema } from '@/lib/types';
 
-const WordInputSchema = z.object({
-  word: z.string().describe('The word to define or explain.'),
-  context: z.string().describe('The context in which the word is used.'),
-});
-export type WordInput = z.infer<typeof WordInputSchema>;
-
-const WordOutputSchema = z.object({
-  result: z.string().describe('The definition or explanation of the word.'),
-});
-export type WordOutput = z.infer<typeof WordOutputSchema>;
 
 const definePrompt = ai.definePrompt({
   name: 'defineWordPrompt',

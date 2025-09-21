@@ -9,41 +9,10 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
 import { searchPatents, searchScholar } from './leverage-knowledge-tool-access';
+import type { GeneratePotentialSolutionsInput, GeneratePotentialSolutionsOutput } from '@/lib/types';
+import { GeneratePotentialSolutionsInputSchema, GeneratePotentialSolutionsOutputSchema } from '@/lib/types';
 
-const GeneratePotentialSolutionsInputSchema = z.object({
-  problemDescription: z
-    .string()
-    .describe('The description of the problem to solve.'),
-  ideaDescription: z
-    .string()
-    .describe('The overall idea description to provide context.'),
-});
-export type GeneratePotentialSolutionsInput = z.infer<
-  typeof GeneratePotentialSolutionsInputSchema
->;
-
-const RelatedWorkSchema = z.object({
-  title: z.string().describe('The title of the patent or publication.'),
-  url: z.string().url().describe('The URL to the patent or publication.'),
-  summary: z.string().describe('A brief summary of the patent or publication.'),
-  type: z.enum(['patent', 'publication']).describe('The type of related work.'),
-});
-
-const GeneratePotentialSolutionsOutputSchema = z.object({
-  solutions: z
-    .array(z.string())
-    .describe('An array of potential solutions to the problem.'),
-  relatedWork: z
-    .array(RelatedWorkSchema)
-    .describe(
-      'An array of related patents or scholarly publications. If none are found, return an empty array.'
-    ),
-});
-export type GeneratePotentialSolutionsOutput = z.infer<
-  typeof GeneratePotentialSolutionsOutputSchema
->;
 
 export async function generatePotentialSolutions(
   input: GeneratePotentialSolutionsInput

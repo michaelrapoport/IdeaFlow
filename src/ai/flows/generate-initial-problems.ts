@@ -9,25 +9,9 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import type { GenerateInitialProblemsInput, GenerateInitialProblemsOutput } from '@/lib/types';
+import { GenerateInitialProblemsInputSchema, GenerateInitialProblemsOutputSchema } from '@/lib/types';
 
-const GenerateInitialProblemsInputSchema = z.object({
-  ideaDescription: z
-    .string()
-    .describe('The description of the initial patent idea.'),
-});
-export type GenerateInitialProblemsInput = z.infer<
-  typeof GenerateInitialProblemsInputSchema
->;
-
-const GenerateInitialProblemsOutputSchema = z.object({
-  problems: z
-    .array(z.string())
-    .describe('A list of potential problems associated with the patent idea.'),
-});
-export type GenerateInitialProblemsOutput = z.infer<
-  typeof GenerateInitialProblemsOutputSchema
->;
 
 export async function generateInitialProblems(
   input: GenerateInitialProblemsInput

@@ -10,30 +10,10 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
 import { searchWeb, searchScholar, searchPatents } from './leverage-knowledge-tool-access';
+import type { AnalyzeSelectedSolutionInput, AnalyzeSelectedSolutionOutput } from '@/lib/types';
+import { AnalyzeSelectedSolutionInputSchema, AnalyzeSelectedSolutionOutputSchema } from '@/lib/types';
 
-const AnalyzeSelectedSolutionInputSchema = z.object({
-  ideaDescription: z.string().describe('The current idea description.'),
-  problem: z.string().describe('The problem that the solution is intended to solve.'),
-  solution: z.string().describe('The selected solution to analyze.'),
-});
-export type AnalyzeSelectedSolutionInput = z.infer<
-  typeof AnalyzeSelectedSolutionInputSchema
->;
-
-const AnalyzeSelectedSolutionOutputSchema = z.object({
-  benefits: z.array(z.string()).describe('The key benefits of the solution.'),
-  risks: z.array(z.string()).describe('The potential risks associated with the solution.'),
-  tradeoffs: z
-    .array(z.string())
-    .describe('The tradeoffs involved in implementing the solution.'),
-  additionalProblems:
-    z.array(z.string()).describe('The additional problems introduced by the solution.'),
-});
-export type AnalyzeSelectedSolutionOutput = z.infer<
-  typeof AnalyzeSelectedSolutionOutputSchema
->;
 
 export async function analyzeSelectedSolution(
   input: AnalyzeSelectedSolutionInput

@@ -9,32 +9,10 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
 import { searchWeb, searchScholar, searchPatents } from './leverage-knowledge-tool-access';
+import type { FindExistingSolutionsInput, FindExistingSolutionsOutput } from '@/lib/types';
+import { FindExistingSolutionsInputSchema, FindExistingSolutionsOutputSchema } from '@/lib/types';
 
-const FindExistingSolutionsInputSchema = z.object({
-  ideaDescription: z
-    .string()
-    .describe('The description of the initial patent idea.'),
-});
-export type FindExistingSolutionsInput = z.infer<
-  typeof FindExistingSolutionsInputSchema
->;
-
-const ExistingSolutionSchema = z.object({
-    title: z.string().describe('The name or title of the existing solution.'),
-    description: z.string().describe('A brief description of how it works.'),
-    type: z.enum(['product', 'research', 'patent', 'concept']).describe('The type of the existing solution.'),
-});
-
-const FindExistingSolutionsOutputSchema = z.object({
-  existingSolutions: z
-    .array(ExistingSolutionSchema)
-    .describe('A list of existing solutions or ways the idea is currently being achieved. If none, return an empty array.'),
-});
-export type FindExistingSolutionsOutput = z.infer<
-  typeof FindExistingSolutionsOutputSchema
->;
 
 export async function findExistingSolutions(
   input: FindExistingSolutionsInput

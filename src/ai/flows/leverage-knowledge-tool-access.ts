@@ -9,16 +9,13 @@
  * - generateProblems - A function that generates initial problems for a given idea description.
  * - generateSolutions - A function that generates solutions for a given problem related to the idea description.
  * - analyzeSolution - A function that analyzes a proposed solution, identifying benefits, risks, tradeoffs, and additional problems.
- * - GenerateProblemsInput - The input type for the generateProblems function.
- * - GenerateProblemsOutput - The return type for the generateProblems function.
- * - GenerateSolutionsInput - The input type for the generateSolutions function.
- * - GenerateSolutionsOutput - The return type for the generateSolutions function.
- * - AnalyzeSolutionInput - The input type for the analyzeSolution function.
- * - AnalyzeSolutionOutput - The return type for the analyzeSolution function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { AnalyzeSolutionInputSchema, AnalyzeSolutionOutputSchema, GenerateProblemsInputSchema, GenerateProblemsOutputSchema, GenerateSolutionsInputSchema, GenerateSolutionsOutputSchema } from '@/lib/types';
+import type { GenerateProblemsInput, GenerateProblemsOutput, GenerateSolutionsInput, GenerateSolutionsOutput, AnalyzeSolutionInput, AnalyzeSolutionOutput } from '@/lib/types';
+
 
 // Define tool schemas and implementations
 export const searchWeb = ai.defineTool({
@@ -56,41 +53,6 @@ export const searchPatents = ai.defineTool({
   // Placeholder for actual patent database search API call
   return `Patent search results for: ${input.query} (This is a simulated result)`;
 });
-
-
-// Define schemas
-const GenerateProblemsInputSchema = z.object({
-  ideaDescription: z.string().describe('The description of the initial patent idea.'),
-});
-export type GenerateProblemsInput = z.infer<typeof GenerateProblemsInputSchema>;
-
-const GenerateProblemsOutputSchema = z.object({
-  problems: z.array(z.string()).describe('A list of problems related to the idea.'),
-});
-export type GenerateProblemsOutput = z.infer<typeof GenerateProblemsOutputSchema>;
-
-const GenerateSolutionsInputSchema = z.object({
-  problem: z.string().describe('The problem to solve.'),
-});
-export type GenerateSolutionsInput = z.infer<typeof GenerateSolutionsInputSchema>;
-
-const GenerateSolutionsOutputSchema = z.object({
-  solutions: z.array(z.string()).describe('A list of potential solutions for the problem.'),
-});
-export type GenerateSolutionsOutput = z.infer<typeof GenerateSolutionsOutputSchema>;
-
-const AnalyzeSolutionInputSchema = z.object({
-  solution: z.string().describe('The solution to analyze.'),
-});
-export type AnalyzeSolutionInput = z.infer<typeof AnalyzeSolutionInputSchema>;
-
-const AnalyzeSolutionOutputSchema = z.object({
-  benefits: z.array(z.string()).describe('A list of benefits of the solution.'),
-  risks: z.array(z.string()).describe('A list of risks associated with the solution.'),
-  tradeoffs: z.array(z.string()).describe('A list of tradeoffs of the solution.'),
-  additionalProblems: z.array(z.string()).describe('A list of additional problems introduced by the solution.'),
-});
-export type AnalyzeSolutionOutput = z.infer<typeof AnalyzeSolutionOutputSchema>;
 
 // Define prompts
 const generateProblemsPrompt = ai.definePrompt({

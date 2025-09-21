@@ -9,4 +9,4 @@ import '@/ai/flows/generate-potential-solutions.ts';
 import '@/ai/flows/define-and-explain-word.ts';
 import '@/ai/flows/find-existing-solutions.ts';
 import '@/ai/flows/refine-idea.ts';
-
+import '@/ai/flows/autonomous-agent.ts';

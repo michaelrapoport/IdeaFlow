@@ -9,24 +9,9 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import type { RefineIdeaInput, RefineIdeaOutput } from '@/lib/types';
+import { RefineIdeaInputSchema, RefineIdeaOutputSchema } from '@/lib/types';
 
-const ExistingSolutionSchema = z.object({
-    title: z.string().describe('The name or title of the existing solution.'),
-    description: z.string().describe('A brief description of how it works.'),
-    type: z.enum(['product', 'research', 'patent', 'concept']).describe('The type of the existing solution.'),
-});
-
-const RefineIdeaInputSchema = z.object({
-  ideaDescription: z.string().describe('The initial patent idea to refine.'),
-  existingSolutions: z.array(ExistingSolutionSchema).describe('A list of existing solutions or concepts related to the idea.'),
-});
-export type RefineIdeaInput = z.infer<typeof RefineIdeaInputSchema>;
-
-const RefineIdeaOutputSchema = z.object({
-  refinedIdea: z.string().describe('The refined and improved patent idea.'),
-});
-export type RefineIdeaOutput = z.infer<typeof RefineIdeaOutputSchema>;
 
 export async function refineIdea(input: RefineIdeaInput): Promise<RefineIdeaOutput> {
   return refineIdeaFlow(input);
