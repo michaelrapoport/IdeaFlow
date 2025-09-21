@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { AppState, Problem, Solution, ContextMenuData, OverlayData } from '@/lib/types';
+import type { AppState, Problem, Solution, ContextMenuData, OverlayData, RelatedWork } from '@/lib/types';
 import { getInitialProblemsAction, getSolutionsAction, getAnalysisAction, defineWordAction, explainWordAction } from './actions';
 import { Header } from '@/components/patent-flow/Header';
 import { Breadcrumbs } from '@/components/patent-flow/Breadcrumbs';
@@ -16,6 +16,8 @@ import { ContextMenu } from '@/components/patent-flow/ContextMenu';
 import { Overlay } from '@/components/patent-flow/Overlay';
 import { LoadingSpinner } from '@/components/icons';
 import { ArrowLeft, Undo } from 'lucide-react';
+import { RelatedWorkList } from '@/components/patent-flow/RelatedWorkList';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const initialState: AppState = {
   idea: '',
@@ -71,7 +73,7 @@ export default function PatentIdeaFlowPage() {
       if (result.success) {
         setState((s) => ({
           ...s,
-          problems: result.problems.map((p, i) => ({ id: `p-${i}`, description: p })),
+          problems: result.data.problems.map((p, i) => ({ id: `p-${i}`, description: p })),
           view: 'problems',
         }));
       } else {
@@ -105,7 +107,11 @@ export default function PatentIdeaFlowPage() {
       if (result.success) {
         setState((s) => ({
           ...s,
-          problems: s.problems.map(p => p.id === problemId ? { ...p, solutions: result.solutions.map((sol, i) => ({ id: `${problemId}-s-${i}`, description: sol })) } : p)
+          problems: s.problems.map(p => p.id === problemId ? { 
+            ...p, 
+            solutions: result.data.solutions.map((sol, i) => ({ id: `${problemId}-s-${i}`, description: sol })),
+            relatedWork: result.data.relatedWork,
+          } : p)
         }));
       } else {
         toast({ title: "Error", description: result.error, variant: 'destructive' });
@@ -139,7 +145,7 @@ export default function PatentIdeaFlowPage() {
                 ...s,
                 problems: s.problems.map(p => p.id === state.selectedProblemId ? {
                     ...p,
-                    solutions: p.solutions?.map(sol => sol.id === solutionId ? {...sol, analysis: result.analysis} : sol)
+                    solutions: p.solutions?.map(sol => sol.id === solutionId ? {...sol, analysis: result.data.analysis} : sol)
                 } : p)
             }));
         } else {
@@ -208,7 +214,7 @@ export default function PatentIdeaFlowPage() {
     setState(s => ({ ...s, overlay: { title: `Defining "${data.word}"`, content: <LoadingSpinner className="mx-auto" /> } }));
     const result = await defineWordAction(data.word, data.contextText);
     if (result.success) {
-      setState(s => ({ ...s, overlay: { title: `Definition of "${data.word}"`, content: result.result } }));
+      setState(s => ({ ...s, overlay: { title: `Definition of "${data.word}"`, content: result.data.result } }));
     } else {
       setState(s => ({ ...s, overlay: { title: 'Error', content: result.error } }));
     }
@@ -219,10 +225,27 @@ export default function PatentIdeaFlowPage() {
     setState(s => ({ ...s, overlay: { title: `Explaining "${data.word}"`, content: <LoadingSpinner className="mx-auto" /> } }));
     const result = await explainWordAction(data.word, data.contextText);
     if (result.success) {
-      setState(s => ({ ...s, overlay: { title: `Explanation of "${data.word}"`, content: result.result } }));
+      setState(s => ({ ...s, overlay: { title: `Explanation of "${data.word}"`, content: result.data.result } }));
     } else {
       setState(s => ({ ...s, overlay: { title: 'Error', content: result.error } }));
     }
+  };
+
+  const onSelectRelatedWork = (work: RelatedWork) => {
+    setState(s => ({
+      ...s,
+      overlay: {
+        title: work.title,
+        content: (
+          <div className="space-y-4">
+            <p>{work.summary}</p>
+            <a href={work.url} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+              Read more
+            </a>
+          </div>
+        ),
+      },
+    }));
   };
 
   const goBack = () => {
@@ -319,7 +342,20 @@ export default function PatentIdeaFlowPage() {
         </div>
 
         <div className="relative h-[50vh] lg:h-full rounded-lg -mx-4 -my-4 sm:-mx-6 sm:-my-6 md:-mx-8 md:-my-8 lg:m-0">
-          <Visualization ideaText={state.refinedIdea} />
+          <Visualization />
+          <div className="absolute inset-x-4 top-4 bottom-4 lg:inset-x-8 lg:top-8 lg:bottom-8 z-20 pointer-events-auto flex flex-col gap-4">
+              {state.refinedIdea && (
+                <div className="relative p-6 rounded-lg bg-black/40 backdrop-blur-sm border border-white/10 text-white/90 shadow-2xl flex-shrink-0">
+                    <ScrollArea className="h-full max-h-[30vh]">
+                        <h3 className="text-lg font-headline text-primary-foreground/80 mb-4">Refined Idea</h3>
+                        <pre className="whitespace-pre-wrap text-sm font-body ">{state.refinedIdea}</pre>
+                    </ScrollArea>
+                </div>
+              )}
+              <div className="flex-grow min-h-0">
+                <RelatedWorkList relatedWork={selectedProblem?.relatedWork} onSelectWork={onSelectRelatedWork} />
+              </div>
+          </div>
         </div>
       </main>
       {state.contextMenu && <ContextMenu {...state.contextMenu} onDefine={onDefine} onExplain={onExplain} />}

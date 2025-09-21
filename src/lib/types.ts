@@ -5,8 +5,15 @@ export interface Analysis {
   additionalProblems: string[];
 }
 
+export interface RelatedWork {
+  title: string;
+  url: string;
+  summary: string;
+  type: 'patent' | 'publication';
+}
+
 export interface Solution {
-  id: string;
+  id:string;
   description: string;
   analysis?: Analysis | null;
 }
@@ -15,6 +22,7 @@ export interface Problem {
   id: string;
   description: string;
   solutions?: Solution[];
+  relatedWork?: RelatedWork[];
 }
 
 export interface ContextMenuData {
