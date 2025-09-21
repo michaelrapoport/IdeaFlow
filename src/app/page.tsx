@@ -70,6 +70,7 @@ export default function PatentIdeaFlowPage() {
       toast({ title: "Idea is empty", description: "Please enter your patent idea.", variant: 'destructive' });
       return;
     }
+    saveToHistory(state);
     setState((s) => ({ ...s, isLoading: { ...s.isLoading, existingSolutions: true } }));
     try {
       const result = await getExistingSolutionsAction(state.idea);
@@ -90,6 +91,7 @@ export default function PatentIdeaFlowPage() {
   };
 
   const handleRefineIdea = async () => {
+    saveToHistory(state);
     setState(s => ({...s, isLoading: {...s.isLoading, refinement: true}}));
     try {
       const result = await refineIdeaAction(state.idea, state.existingSolutions);
@@ -110,6 +112,7 @@ export default function PatentIdeaFlowPage() {
   };
   
   const handleProceedToProblems = async () => {
+    saveToHistory(state);
     setState((s) => ({ ...s, isLoading: { ...s.isLoading, problems: true } }));
     try {
       const result = await getInitialProblemsAction(state.refinedIdea);
@@ -134,7 +137,8 @@ export default function PatentIdeaFlowPage() {
         setState((s) => ({ ...s, view: 'solutions' }));
         return;
     }
-
+    
+    saveToHistory(state);
     setState((s) => ({ ...s, selectedProblemId: problemId, selectedSolutionId: null, isLoading: { ...s.isLoading, solutions: true }, view: 'solutions' }));
     
     const problem = state.problems.find(p => p.id === problemId);
@@ -169,6 +173,7 @@ export default function PatentIdeaFlowPage() {
   const handleSelectSolution = async (solutionId: string) => {
     if(state.selectedSolutionId === solutionId) return;
 
+    saveToHistory(state);
     setState(s => ({...s, selectedSolutionId: solutionId, isLoading: {...s.isLoading, analysis: true}}));
 
     const problem = state.problems.find(p => p.id === state.selectedProblemId);
@@ -307,12 +312,8 @@ export default function PatentIdeaFlowPage() {
   };
 
   const goBack = () => {
-    if (state.view === 'solutions') {
-      setState(s => ({ ...s, view: 'problems', selectedProblemId: null, selectedSolutionId: null }));
-    } else if (state.view === 'problems') {
-      setState(s => ({ ...s, view: 'existing-solutions' }));
-    } else if (state.view === 'existing-solutions') {
-      setState(s => ({...s, view: 'idea', existingSolutions: []}))
+    if (state.history.length > 0) {
+      handleUndo();
     }
   }
 
@@ -432,3 +433,5 @@ export default function PatentIdeaFlowPage() {
     </div>
   );
 }
+
+    
