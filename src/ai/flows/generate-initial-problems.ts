@@ -34,11 +34,11 @@ You MUST use your tools to research the idea and uncover non-obvious problems.
 Look for technical challenges, market adoption hurdles, regulatory issues,
 manufacturing difficulties, and any other potential roadblocks.
 
+For each problem you identify, provide a concise description and an 'impactScore' from 1 (low impact) to 10 (high impact). The impact score should reflect how critical solving this problem is to the idea's success.
+
 Idea Description: {{{ideaDescription}}}
 
-Please provide a detailed list of problems.
-
-Problems:`,
+Format your response as a JSON object with a 'problems' array.`,
 });
 
 const generateInitialProblemsFlow = ai.defineFlow(
@@ -52,4 +52,3 @@ const generateInitialProblemsFlow = ai.defineFlow(
     return output!;
   }
 );
-

@@ -7,7 +7,7 @@ import { defineWord, explainWord } from '@/ai/flows/define-and-explain-word';
 import { findExistingSolutions } from '@/ai/flows/find-existing-solutions';
 import { refineIdea } from '@/ai/flows/refine-idea';
 import { generatePatentSummary } from '@/ai/flows/generate-patent-summary';
-import type { Analysis, ExistingSolution, RelatedWork, Problem, PatentSummary } from '@/lib/types';
+import type { Analysis, ExistingSolution, RelatedWork, Problem, PatentSummary, Solution } from '@/lib/types';
 
 type ActionResult<T> = { success: true; data: T } | { success: false; error: string };
 
@@ -31,7 +31,7 @@ export async function getExistingSolutionsAction(ideaDescription: string): Promi
   }
 }
 
-export async function getInitialProblemsAction(ideaDescription: string): Promise<ActionResult<{ problems: string[] }>> {
+export async function getInitialProblemsAction(ideaDescription: string): Promise<ActionResult<{ problems: Omit<Problem, 'id' | 'solutions' | 'relatedWork'>[] }>> {
   try {
     const output = await generateInitialProblems({ ideaDescription });
     return { success: true, data: { problems: output.problems } };
@@ -41,7 +41,7 @@ export async function getInitialProblemsAction(ideaDescription: string): Promise
   }
 }
 
-export async function getSolutionsAction(problemDescription: string, ideaDescription: string): Promise<ActionResult<{ solutions: string[]; relatedWork: RelatedWork[] }>> {
+export async function getSolutionsAction(problemDescription: string, ideaDescription: string): Promise<ActionResult<{ solutions: Omit<Solution, 'id' | 'analysis'>[]; relatedWork: RelatedWork[] }>> {
   try {
     const output = await generatePotentialSolutions({ problemDescription, ideaDescription });
     return { success: true, data: { solutions: output.solutions, relatedWork: output.relatedWork } };

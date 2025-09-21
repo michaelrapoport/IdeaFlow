@@ -51,7 +51,7 @@ export default function PatentIdeaFlowPage() {
   };
 
   const handleIdeaChange = (newIdea: string) => {
-    setState((prevState) => ({ ...prevState, idea: newIdea, refinedIdea: newIdea, cycleCount: 0 }));
+    setState((prevState) => ({ ...prevState, idea: newIdea, refinedIdea: newIdea, cycleCount: 0, problems: [], existingSolutions: [], history: [] }));
   };
 
   const saveToHistory = (currentState: AppState) => {
@@ -125,7 +125,7 @@ export default function PatentIdeaFlowPage() {
       if (result.success) {
         setState((s) => ({
           ...s,
-          problems: result.data.problems.map((p, i) => ({ id: `p-${i}`, description: p })),
+          problems: result.data.problems.map((p, i) => ({ ...p, id: `p-${i}` })),
           view: 'problems',
         }));
       } else {
@@ -162,7 +162,7 @@ export default function PatentIdeaFlowPage() {
           ...s,
           problems: s.problems.map(p => p.id === problemId ? { 
             ...p, 
-            solutions: result.data.solutions.map((sol, i) => ({ id: `${problemId}-s-${i}`, description: sol })),
+            solutions: result.data.solutions.map((sol, i) => ({ ...sol, id: `${problemId}-s-${i}`})),
             relatedWork: result.data.relatedWork,
           } : p)
         }));
@@ -183,15 +183,17 @@ export default function PatentIdeaFlowPage() {
     }));
   };
 
-  const handleAddCustomProblem = () => {
+  const handleAddProblem = (description: string, impactScore: number = 5) => {
     const newProblem: Problem = {
       id: `p-${Date.now()}`,
-      description: "New custom problem",
+      description: description,
+      impactScore: impactScore,
     };
     setState(s => ({
       ...s,
       problems: [...s.problems, newProblem]
     }));
+    toast({ title: "Problem Added", description });
   };
   
   const handleSelectSolution = async (solutionId: string) => {
@@ -252,6 +254,7 @@ export default function PatentIdeaFlowPage() {
     const newProblems: Problem[] = solution.analysis.additionalProblems.map((desc, i) => ({
       id: `p-${state.problems.length + i}`,
       description: desc,
+      impactScore: 5, // Default impact score
     }));
 
     setState(s => ({
@@ -455,11 +458,11 @@ export default function PatentIdeaFlowPage() {
                     isLoading={state.isLoading.problems}
                     onContextMenu={handleContextMenu}
                     onUpdateProblem={handleUpdateProblem}
-                    onAddProblem={handleAddCustomProblem}
+                    onAddProblem={() => handleAddProblem("New custom problem")}
                 />
-                 {state.cycleCount > 1 && (
+                 {state.cycleCount > 0 && (
                   <div className="flex justify-end pt-4">
-                    <Button onClick={handleFinalize} disabled={state.isLoading.finalizing} size="lg">
+                    <Button onClick={handleFinalize} disabled={state.isLoading.finalizing} variant="secondary" size="sm">
                       {state.isLoading.finalizing ? <><LoadingSpinner className="mr-2" />Finalizing...</> : <><CheckCheck className="mr-2" />Finalize Idea</>}
                     </Button>
                   </div>
@@ -490,6 +493,7 @@ export default function PatentIdeaFlowPage() {
                 analysis={selectedSolution.analysis}
                 isLoading={state.isLoading.analysis}
                 onContextMenu={handleContextMenu}
+                onAddProblem={handleAddProblem}
               />
                {selectedSolution?.analysis && (
                 <div className="flex justify-end pt-4">

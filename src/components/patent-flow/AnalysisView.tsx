@@ -5,14 +5,16 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
+import { Button } from '../ui/button';
 
 interface AnalysisViewProps {
   analysis: Analysis | null | undefined;
   isLoading: boolean;
   onContextMenu: (e: React.MouseEvent, contextText: string) => void;
+  onAddProblem: (problem: string) => void;
 }
 
-export function AnalysisView({ analysis, isLoading, onContextMenu }: AnalysisViewProps) {
+export function AnalysisView({ analysis, isLoading, onContextMenu, onAddProblem }: AnalysisViewProps) {
   if (isLoading) {
     return <AnalysisViewSkeleton />;
   }
@@ -28,7 +30,7 @@ export function AnalysisView({ analysis, isLoading, onContextMenu }: AnalysisVie
   ];
 
   const chartData = sections.map(s => ({ name: s.title, value: s.data.length, fill: s.fill }));
-  const newProblemsSection = { title: 'New Problems', data: analysis.additionalProblems, icon: PlusCircle, color: 'text-blue-400', borderColor: 'border-blue-400/30' };
+  const newProblemsSection = { title: 'New Problems Introduced', data: analysis.additionalProblems, icon: PlusCircle, color: 'text-blue-400', borderColor: 'border-blue-400/30' };
 
   return (
     <Card className="bg-card/50">
@@ -64,9 +66,16 @@ export function AnalysisView({ analysis, isLoading, onContextMenu }: AnalysisVie
                   </div>
                 </AccordionTrigger>
                 <AccordionContent className="px-4 pt-2">
-                  <ul className="list-disc pl-5 space-y-2 text-muted-foreground" onContextMenu={(e) => onContextMenu(e, section.data.join(' '))}>
+                  <ul className="space-y-2 text-muted-foreground" onContextMenu={(e) => onContextMenu(e, section.data.join(' '))}>
                     {section.data.map((item, i) => (
-                      <li key={i} className="stagger-in" style={{ animationDelay: `${(index * 2 + i) * 50}ms` }}>{item}</li>
+                      <li key={i} className="stagger-in flex justify-between items-center" style={{ animationDelay: `${(index * 2 + i) * 50}ms` }}>
+                        <span>{item}</span>
+                        {section.title === newProblemsSection.title && (
+                           <Button variant="ghost" size="sm" onClick={() => onAddProblem(item)}>
+                                <PlusCircle className="w-4 h-4 mr-2" /> Add to Problems
+                           </Button>
+                        )}
+                      </li>
                     ))}
                   </ul>
                 </AccordionContent>

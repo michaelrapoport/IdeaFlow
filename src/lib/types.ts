@@ -45,15 +45,29 @@ export const ExistingSolutionSchema = z.object({
 export interface Solution {
   id:string;
   description: string;
+  noveltyScore: number;
   analysis?: Analysis | null;
 }
+
+const SolutionSchema = z.object({
+  description: z.string().describe('The description of the solution.'),
+  noveltyScore: z.number().min(1).max(10).describe('A score from 1-10 indicating the novelty of the solution.'),
+});
+
 
 export interface Problem {
   id: string;
   description: string;
+  impactScore: number;
   solutions?: Solution[];
   relatedWork?: RelatedWork[];
 }
+
+const ProblemSchema = z.object({
+  description: z.string().describe('The description of the problem.'),
+  impactScore: z.number().min(1).max(10).describe('A score from 1-10 indicating the impact of this problem.'),
+});
+
 
 export interface ContextMenuData {
   x: number;
@@ -107,8 +121,8 @@ export type GenerateInitialProblemsInput = z.infer<
 
 export const GenerateInitialProblemsOutputSchema = z.object({
   problems: z
-    .array(z.string())
-    .describe('A list of potential problems associated with the patent idea.'),
+    .array(ProblemSchema)
+    .describe('A list of potential problems associated with the patent idea, each with an impact score.'),
 });
 export type GenerateInitialProblemsOutput = z.infer<
   typeof GenerateInitialProblemsOutputSchema
@@ -128,7 +142,7 @@ export type GeneratePotentialSolutionsInput = z.infer<
 
 export const GeneratePotentialSolutionsOutputSchema = z.object({
   solutions: z
-    .array(z.string())
+    .array(SolutionSchema)
     .describe('An array of potential solutions to the problem.'),
   relatedWork: z
     .array(RelatedWorkSchema)

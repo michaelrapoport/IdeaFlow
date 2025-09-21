@@ -23,7 +23,7 @@ export function RelatedWorkList({ relatedWork, onSelectWork }: RelatedWorkListPr
       {relatedWork.length > 0 ? (
         <CardContent className="flex-grow overflow-hidden">
           <ScrollArea className="h-full">
-            <div className="space-y-3">
+            <div className="space-y-3 pr-4">
             {relatedWork.map((work, index) => (
                 <div
                     key={index}
