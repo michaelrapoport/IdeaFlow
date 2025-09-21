@@ -6,7 +6,8 @@ import { analyzeSelectedSolution } from '@/ai/flows/analyze-selected-solution';
 import { defineWord, explainWord } from '@/ai/flows/define-and-explain-word';
 import { findExistingSolutions } from '@/ai/flows/find-existing-solutions';
 import { refineIdea } from '@/ai/flows/refine-idea';
-import type { Analysis, ExistingSolution, RelatedWork, Problem } from '@/lib/types';
+import { generatePatentSummary } from '@/ai/flows/generate-patent-summary';
+import type { Analysis, ExistingSolution, RelatedWork, Problem, PatentSummary } from '@/lib/types';
 
 type ActionResult<T> = { success: true; data: T } | { success: false; error: string };
 
@@ -77,5 +78,15 @@ export async function explainWordAction(word: string, context: string): Promise<
   } catch (e) {
     console.error(e);
     return { success: false, error: 'Failed to explain word.' };
+  }
+}
+
+export async function generatePatentSummaryAction(refinedIdea: string): Promise<ActionResult<{ summary: PatentSummary }>> {
+  try {
+    const output = await generatePatentSummary({ refinedIdea });
+    return { success: true, data: { summary: output } };
+  } catch (e) {
+    console.error(e);
+    return { success: false, error: 'Failed to generate patent summary.' };
   }
 }

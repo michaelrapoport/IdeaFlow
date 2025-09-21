@@ -199,6 +199,20 @@ export const AnalyzeSolutionOutputSchema = z.object({
 export type AnalyzeSolutionOutput = z.infer<typeof AnalyzeSolutionOutputSchema>;
 
 
+export const GeneratePatentSummaryInputSchema = z.object({
+  refinedIdea: z.string().describe('The final refined idea after all cycles.'),
+});
+export type GeneratePatentSummaryInput = z.infer<typeof GeneratePatentSummaryInputSchema>;
+
+export const PatentSummarySchema = z.object({
+  title: z.string().describe('A suitable title for the patent application.'),
+  abstract: z.string().describe('A concise abstract for the patent.'),
+  background: z.string().describe('A description of the background of the invention, including the problem it solves.'),
+  summaryOfInvention: z.string().describe('A summary of the invention, detailing the solution and its novelty.'),
+});
+export type PatentSummary = z.infer<typeof PatentSummarySchema>;
+
+
 export type View = 'idea' | 'existing-solutions' | 'problems' | 'solutions';
 
 export interface AppState {
@@ -214,9 +228,11 @@ export interface AppState {
     analysis: boolean;
     refinement: boolean;
     existingSolutions: boolean;
+    finalizing: boolean;
   };
   contextMenu: ContextMenuData | null;
   overlay: OverlayData | null;
   history: AppState[];
   view: View;
+  cycleCount: number;
 }

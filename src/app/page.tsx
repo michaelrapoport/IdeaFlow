@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-import type { AppState, Problem, Solution, ContextMenuData, OverlayData, RelatedWork, ExistingSolution } from '@/lib/types';
-import { getInitialProblemsAction, getSolutionsAction, getAnalysisAction, defineWordAction, explainWordAction, getExistingSolutionsAction, refineIdeaAction } from './actions';
+import { useState, useEffect } from 'react';
+import type { AppState, Problem, Solution, ContextMenuData, OverlayData, RelatedWork, ExistingSolution, PatentSummary } from '@/lib/types';
+import { getInitialProblemsAction, getSolutionsAction, getAnalysisAction, defineWordAction, explainWordAction, getExistingSolutionsAction, refineIdeaAction, generatePatentSummaryAction } from './actions';
 import { Header } from '@/components/patent-flow/Header';
 import { Breadcrumbs } from '@/components/patent-flow/Breadcrumbs';
 import { IdeaInput } from '@/components/patent-flow/IdeaInput';
@@ -15,7 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { ContextMenu } from '@/components/patent-flow/ContextMenu';
 import { Overlay } from '@/components/patent-flow/Overlay';
 import { LoadingSpinner } from '@/components/icons';
-import { ArrowLeft, Undo } from 'lucide-react';
+import { ArrowLeft, Undo, CheckCheck } from 'lucide-react';
 import { RelatedWorkList } from '@/components/patent-flow/RelatedWorkList';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ExistingSolutionsList } from '@/components/patent-flow/ExistingSolutionsList';
@@ -33,19 +33,25 @@ const initialState: AppState = {
     analysis: false,
     refinement: false,
     existingSolutions: false,
+    finalizing: false,
   },
   contextMenu: null,
   overlay: null,
   history: [],
   view: 'idea',
+  cycleCount: 0,
 };
 
 export default function PatentIdeaFlowPage() {
   const [state, setState] = useState<AppState>(initialState);
   const { toast } = useToast();
 
+  const handleSetTheme = (theme: string) => {
+    document.documentElement.setAttribute('data-theme', theme);
+  };
+
   const handleIdeaChange = (newIdea: string) => {
-    setState((prevState) => ({ ...prevState, idea: newIdea, refinedIdea: newIdea }));
+    setState((prevState) => ({ ...prevState, idea: newIdea, refinedIdea: newIdea, cycleCount: 0 }));
   };
 
   const saveToHistory = (currentState: AppState) => {
@@ -169,6 +175,24 @@ export default function PatentIdeaFlowPage() {
       setState((s) => ({ ...s, isLoading: { ...s.isLoading, solutions: false } }));
     }
   };
+
+  const handleUpdateProblem = (problemId: string, newDescription: string) => {
+    setState(s => ({
+      ...s,
+      problems: s.problems.map(p => p.id === problemId ? { ...p, description: newDescription } : p)
+    }));
+  };
+
+  const handleAddCustomProblem = () => {
+    const newProblem: Problem = {
+      id: `p-${Date.now()}`,
+      description: "New custom problem",
+    };
+    setState(s => ({
+      ...s,
+      problems: [...s.problems, newProblem]
+    }));
+  };
   
   const handleSelectSolution = async (solutionId: string) => {
     if(state.selectedSolutionId === solutionId) return;
@@ -230,15 +254,59 @@ export default function PatentIdeaFlowPage() {
     setState(s => ({
       ...s,
       refinedIdea: newRefinedIdea,
-      problems: [...s.problems, ...newProblems],
+      problems: s.problems.filter(p => p.id !== state.selectedProblemId).concat(newProblems),
       selectedProblemId: null,
       selectedSolutionId: null,
       isLoading: {...s.isLoading, refinement: false},
       view: 'problems',
+      cycleCount: s.cycleCount + 1,
     }));
 
     toast({ title: "Idea Refined!", description: "Changes have been applied. Ready for the next cycle." });
   }
+
+  const handleFinalize = async () => {
+    saveToHistory(state);
+    setState(s => ({ ...s, isLoading: { ...s.isLoading, finalizing: true } }));
+    
+    try {
+      const result = await generatePatentSummaryAction(state.refinedIdea);
+      if (result.success) {
+        setState(s => ({
+          ...s,
+          overlay: {
+            title: `Patent Idea Summary: ${result.data.summary.title}`,
+            content: <PatentSummaryView summary={result.data.summary} />
+          },
+        }));
+      } else {
+        toast({ title: "Error", description: result.error, variant: 'destructive' });
+      }
+    } catch (error) {
+      toast({ title: "Error", description: "Failed to finalize idea.", variant: 'destructive' });
+    } finally {
+      setState(s => ({ ...s, isLoading: { ...s.isLoading, finalizing: false } }));
+    }
+  };
+
+  const PatentSummaryView = ({ summary }: { summary: PatentSummary }) => (
+    <ScrollArea className="h-[60vh] pr-4">
+      <div className="space-y-6 text-white/90">
+        <div>
+          <h3 className="font-bold text-lg text-primary">Abstract</h3>
+          <p className="text-sm">{summary.abstract}</p>
+        </div>
+        <div>
+          <h3 className="font-bold text-lg text-primary">Background</h3>
+          <p className="text-sm">{summary.background}</p>
+        </div>
+        <div>
+          <h3 className="font-bold text-lg text-primary">Summary of Invention</h3>
+          <p className="text-sm">{summary.summaryOfInvention}</p>
+        </div>
+      </div>
+    </ScrollArea>
+  );
 
   const handleContextMenu = (e: React.MouseEvent, contextText: string) => {
     e.preventDefault();
@@ -322,7 +390,7 @@ export default function PatentIdeaFlowPage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground font-body" onClick={closeContextMenu}>
-      <Header />
+      <Header onSetTheme={handleSetTheme} cycleCount={state.cycleCount} />
       <main className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-8 p-4 sm:p-6 md:p-8">
         <div className="lg:overflow-y-auto lg:h-[calc(100vh-120px)] space-y-6 pr-4">
           <div className="flex justify-between items-center">
@@ -377,7 +445,16 @@ export default function PatentIdeaFlowPage() {
                     onSelectProblem={handleSelectProblem}
                     isLoading={state.isLoading.problems}
                     onContextMenu={handleContextMenu}
+                    onUpdateProblem={handleUpdateProblem}
+                    onAddProblem={handleAddCustomProblem}
                 />
+                 {state.cycleCount > 1 && (
+                  <div className="flex justify-end pt-4">
+                    <Button onClick={handleFinalize} disabled={state.isLoading.finalizing} size="lg">
+                      {state.isLoading.finalizing ? <><LoadingSpinner className="mr-2" />Finalizing...</> : <><CheckCheck className="mr-2" />Finalize Idea</>}
+                    </Button>
+                  </div>
+                 )}
             </div>
           )}
 

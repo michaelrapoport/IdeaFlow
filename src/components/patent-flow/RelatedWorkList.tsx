@@ -1,4 +1,4 @@
-import { Book, FileText } from 'lucide-react';
+import { Book, FileText, Search } from 'lucide-react';
 import type { RelatedWork } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -17,10 +17,10 @@ export function RelatedWorkList({ relatedWork, onSelectWork }: RelatedWorkListPr
       <CardHeader>
         <CardTitle className="text-lg font-headline text-primary-foreground/80">Related Patents & Research</CardTitle>
         {relatedWork.length === 0 && (
-            <CardDescription className="text-white/60">No direct patents or publications were found for this specific problem.</CardDescription>
+            <CardDescription className="text-white/60 pt-2">No direct patents or publications were found for this specific problem during the search.</CardDescription>
         )}
       </CardHeader>
-      {relatedWork.length > 0 && (
+      {relatedWork.length > 0 ? (
         <CardContent className="flex-grow overflow-hidden">
           <ScrollArea className="h-full">
             <div className="space-y-3">
@@ -44,6 +44,14 @@ export function RelatedWorkList({ relatedWork, onSelectWork }: RelatedWorkListPr
             ))}
             </div>
             </ScrollArea>
+        </CardContent>
+      ) : (
+        <CardContent className="flex-grow flex items-center justify-center">
+            <div className="text-center text-white/60">
+                <Search className="mx-auto h-12 w-12 mb-4" />
+                <p className="font-semibold">No Related Work Found</p>
+                <p className="text-sm">The AI will generate novel solutions.</p>
+            </div>
         </CardContent>
       )}
     </Card>
