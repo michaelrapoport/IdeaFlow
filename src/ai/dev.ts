@@ -1,1 +1,7 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/leverage-knowledge-tool-access.ts';
+import '@/ai/flows/analyze-selected-solution.ts';
+import '@/ai/flows/generate-initial-problems.ts';
+import '@/ai/flows/generate-potential-solutions.ts';

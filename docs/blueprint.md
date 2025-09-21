@@ -1,0 +1,96 @@
+# **App Name**: PatentIdeaFlow
+
+## Core Features:
+
+- Initial Idea Input: Users can input an initial patent idea description via a text area.
+- Problem Generation: The application utilizes a Genkit flow and Gemini 2.5 Pro to generate initial problems based on the provided idea description, leveraging Google Search, Scholar, and Patent Search tools to identify significant issues the idea addresses or faces. The LLM will use a tool to retrieve information and reasoning to decide when or if to incorporate the information in its output.
+- Solution Generation: Based on a selected problem, the application uses a Genkit flow and Gemini 2.5 Pro to generate potential solutions, again utilizing the tool's to search Google Search, Scholar, and Patent Search. The LLM will use a tool to retrieve information and reasoning to decide when or if to incorporate the information in its output.
+- Solution Analysis: When a solution is selected, the application employs a Genkit flow to use Gemini 2.5 Pro with access to provided tools to analyze the solution, generating key benefits, risks, tradeoffs, and identifying additional problems introduced by the solution. The LLM will use a tool to retrieve information and reasoning to decide when or if to incorporate the information in its output.
+- Idea Refinement: Allows the user to refine the idea iteratively: once the problem/solution/analysis loop is complete the user will `apply` the proposed changes (benefits, risks, etc.) to the patent idea and see the summary of the results. As part of the refinement, the additional problems are added to the problems list, to be worked on in the next round.
+- Vector Visualization: The idea's vector is generated and visualized using D3.js.
+- Knowledge Tool Access: Allow LLM to utilize tools like Google Search, Google Scholar, and a patent search to incorporate into its responses the collective knowledge accessible on the internet and the USPTO patent database. These searches occur when finding Problems for the Idea, Solutions for Problems, and the Benefits/Risks/Tradeoffs. The LLM will use a tool to retrieve information and reasoning to decide when or if to incorporate the information in its output.
+- Hierarchical Problem/Solution Lists: Structure: Problems, Solutions, Benefits, Risks, Tradeoffs, and New Problems will form a tree-like structure.
+- Dynamic UI Population: JavaScript (React, Vue, or even vanilla JS with a good framework) will be essential for managing the state of the nested lists and updating the UI as users make selections.
+- Lazy Loading: Only fetch deeper levels of problems/solutions as they are requested to improve performance.
+- Apply and Next Logic: When a user clicks 'Apply,' the selected solution (and its associated benefits/risks/new problems) will modify the original idea description. The system then moves to the next additional problem identified by Gemini for the chosen solution.
+- Frontend Framework: Utilize a modern JavaScript framework (React/Vue/Svelte) for rich, interactive UI components.
+- Backend API: A backend (Flask/Node.js/Go) will serve the frontend and act as the API gateway for all AI interactions.
+- Genkit Orchestration: The backend hosts a Genkit application to define AI flows and integrate the Gemini 2.5 Pro model.
+- Custom Tools: Define and use custom tools within Genkit for Google Search, Scholar, and Patent Search.
+- Generate Problems Flow: A Genkit flow to generate initial problems for a given idea description.
+- Generate Solutions Flow: A Genkit flow to generate solutions for a given problem related to the idea description.
+- Analyze Solution Flow: A Genkit flow to analyze a proposed solution, identifying benefits, risks, tradeoffs, and additional problems.
+- Refined Idea Description: Maintain and update a refined idea description based on applied solutions.
+- Patent Database Integration: Implement a custom tool to query a patent database (e.g., USPTO API, Google Patents API) for patent searches. The LLM will use a tool to retrieve information and reasoning to decide when or if to incorporate the information in its output.
+- Initial Idea Text Area: A text area where users can input their initial patent idea.
+- Start Refinement Button: A button that triggers the start of the idea refinement process.
+- Problem List Container: A container to display a list of problems to overcome.
+- Potential Solutions List: A list to display potential solutions for a selected problem.
+- Solution Analysis Section: A section to display the analysis of a selected solution (benefits, risks, tradeoffs, additional problems).
+- Benefits List: A list to display the benefits of a selected solution.
+- Risks List: A list to display the risks associated with a selected solution.
+- Tradeoffs List: A list to display the tradeoffs associated with a selected solution.
+- Additional Problems List: A list to display the additional problems introduced by a selected solution.
+- Update Visualization From Backend Function: Function to refresh the D3 visualization after backend data changes
+- HTML Template: HTML template that contains the sections for idea input, refinement workflow, and idea vector visualization.
+- CSS Styling: CSS styling to style the front end including containers, lists, sections, and selected items.
+- Genkit Setup: Setup the Genkit project using the Genkit quickstart to setup a new Genkit project (genkit-app).
+- Tool Installation: Install required tools @genkit-ai/google-cloud and zod.
+- API Configuration: Configuration of the Genkit project to use gemini-2.5-pro and ensure an API key is available.
+- Backend Setup: Set up the backend using Flask (app.py).
+- Python Dependecy Installation: Ensure all Python dependencies are installed (pip install Flask sentence-transformers scikit-learn numpy requests).
+- Secure API Keys: Securely manage your Google Gemini API key and any other API keys (e.g., for Google Search/Scholar/Patents).
+- Data Model for Problems/Solutions: Each item (problem, solution, etc.) will need a unique ID and pointers to its parent/children.
+- Genkit Agent: Genkit will orchestrate calls to Gemini 2.5 Pro, managing prompts, tools (Google Search, Scholar, Patents), and state.
+- Prompt Engineering for Problems: Carefully crafted prompts will be needed for Gemini to generate initial problems for a given idea.
+- Prompt Engineering for Solutions: Carefully crafted prompts will be needed for Gemini to generate solutions for a given problem.
+- Prompt Engineering for Analysis: Carefully crafted prompts will be needed for Gemini to generate benefits, risks, tradeoffs for a given solution.
+- Prompt Engineering for New Problems: Carefully crafted prompts will be needed for Gemini to generate new problems arising from a given solution.
+- Tool Use - Google Search: Gemini, via Genkit, will use custom tools to perform Google Search for general information, market trends, related concepts.
+- Tool Use - Google Scholar: Gemini, via Genkit, will use custom tools to perform Google Scholar Search for academic papers, research, theoretical solutions.
+- Tool Use - Patent Search: Gemini, via Genkit, will use custom tools to perform Patent Search to identify existing solutions, prior art, gaps, and potential infringement risks. This will be a custom tool that queries a patent database (e.g., USPTO API, Google Patents API).
+- Initial Idea Vector Update: The initial idea vector visualization will need to update based on the refined text.
+- Flask as API Proxy: Your Flask app would act as a proxy, calling your Genkit flows.
+- Session Data Management: Data structure to hold the entire problem/solution tree for a session.  This would ideally be session-specific and persistent in a real app
+- Genkit Flow Invocation: Call Genkit flow to generate initial problems
+- Vector Update on Idea Refinement: Trigger initial vector update
+- Caching Solutions: If solutions have been already fetched, return cached version
+- Genkit Solution Generation: Use Genkit flow to generate solutions
+- Caching Analysis: If solution analysis has been already fetched, return cached version
+- Genkit Solution Analysis: Use Genkit flow to generate the solution analysis
+- Refined Idea Concatenation: Update the refined idea description using simple concatenation, though more advanced synthesis might be used.
+- Update Refined Idea Vector Visualization: Update the vector visualization with the new refined idea
+
+## Style Guidelines:
+
+- Primary color: Dark purple (#673AB7) to convey innovation and intelligence.
+- Background color: Very dark gray (#212121) for a modern, sophisticated feel in dark mode.
+- Accent color: Cyan (#00BCD4) to highlight key elements and interactive components.
+- Body and headline font: 'Inter', a grotesque-style sans-serif, will be used throughout the application, as it's suitable for both headlines and body text. Note: currently only Google Fonts are supported.
+- Minimal, line-based icons will be used to represent different categories and actions. These icons will use the accent color for visibility.
+- A clean, modular layout will be employed, dividing the screen into distinct sections for idea input, problem/solution lists, analysis, and visualization.
+- Subtle animations will be used to transition between steps and highlight changes, providing visual feedback without being distracting.
+- Use a split-screen layout: dedicate the left side for the idea input and the hierarchical lists (problems, solutions), and the right side for the vector visualization.  The list section should be scrollable independently.
+- Analysis section should use an expandable card design, where each benefit, risk, tradeoff and additional problem is within its own card that can be expanded to show more details (if needed).
+- The active/selected item in each list (problem or solution) should have a subtle glowing effect (using box-shadow) to make it clear which item is currently in focus.
+- Use different font weights for different elements to establish a visual hierarchy. For example, use a bold font weight for list headings and a lighter font weight for list items.
+- Implement tooltips on long problem/solution descriptions. When the user hovers over a list item with a long text, a tooltip should appear displaying the full text.
+- Each type of list (problems, solutions, benefits, risks, tradeoffs) should have a unique icon associated with it, making it easier to visually distinguish between them.
+- Use animated icons to represent loading states (e.g., when solutions are being fetched) to provide feedback to the user.
+- Use a staggered animation when rendering the lists. Instead of all list items appearing at once, they should appear one after another with a slight delay, creating a visually appealing effect.
+- Implement a smooth scrolling effect when the user navigates between different sections of the page.
+- Use a gradient overlay on the vector visualization to add depth and visual interest.
+- Implement a color-coding system for the risks, benefits and tradeoffs, e.g., use green for benefits, red for risks and yellow for tradeoffs.
+- Add a breadcrumb navigation to keep track of where the user is in the problem/solution hierarchy.
+- Use a sticky header that remains visible even when the user scrolls down the page, ensuring that the main navigation is always accessible.
+- All the the styling for the main idea gen components should be 3d in nature and resemble a floating tree graph fused with a vector graph fused with a knowledge graph
+- Incorporate Three.js for 3D rendering of the core floating tree graph visualization, enhancing the depth and interactivity of the knowledge representation.
+- Use Anime.js to animate transitions and interactions within the 3D scene, creating smooth, engaging user experiences.
+- Animate the connections between nodes in the tree graph to visualize the relationships between problems, solutions, and analyses.
+- Use particles and lighting effects in Three.js to create a dynamic and visually appealing representation of the idea vector.
+- Animate the expansion and collapse of expandable cards in the analysis section, providing a fluid and intuitive experience.
+- Use Anime.js to animate the breadcrumb navigation, highlighting the user's current location in the problem/solution hierarchy.
+- Implement smooth transitions between different sections of the application, creating a seamless user flow.
+- Use parallax scrolling effects to add depth and visual interest to the application's layout.
+- Animate the icons associated with each type of list, providing visual cues and enhancing the user's understanding of the content.
+- Use Anime.js to animate the sticky header, ensuring that it remains visible without being distracting.
