@@ -15,33 +15,36 @@ export function Breadcrumbs({ problem, solution, view }: BreadcrumbsProps) {
     </span>
   );
 
+  const views: View[] = ['idea', 'existing-solutions', 'problems', 'solutions', 'analysis'];
+  const currentViewIndex = views.indexOf(view);
+
   return (
-    <nav className="flex items-center space-x-2" aria-label="Breadcrumb">
+    <nav className="flex items-center space-x-2 flex-wrap" aria-label="Breadcrumb">
       {breadcrumbItem('Idea', view === 'idea')}
 
-      {(view === 'existing-solutions' || view === 'problems' || view === 'solutions') && (
+      {(currentViewIndex >= 1) && (
         <>
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
             {breadcrumbItem('Existing Solutions', view === 'existing-solutions')}
         </>
       )}
 
-      {(view === 'problems' || view === 'solutions') && (
+      {(currentViewIndex >= 2) && (
           <>
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
             {breadcrumbItem(`Problems`, view === 'problems')}
           </>
       )}
-      {view === 'solutions' && problem && (
+      {(currentViewIndex >= 3) && problem && (
         <>
           <ChevronRight className="h-4 w-4 text-muted-foreground" />
-          {breadcrumbItem(`Solutions for "${problem.description.substring(0, 20)}..."`, !solution)}
+          {breadcrumbItem(`Solutions for "${problem.description.substring(0, 20)}..."`, view === 'solutions')}
         </>
       )}
-      {solution && (
+      {(currentViewIndex >= 4) && solution && (
         <>
           <ChevronRight className="h-4 w-4 text-muted-foreground" />
-          {breadcrumbItem(`Analysis`, true)}
+          {breadcrumbItem(`Analysis of "${solution.description.substring(0, 20)}..."`, view === 'analysis')}
         </>
       )}
     </nav>

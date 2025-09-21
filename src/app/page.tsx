@@ -195,10 +195,13 @@ export default function PatentIdeaFlowPage() {
   };
   
   const handleSelectSolution = async (solutionId: string) => {
-    if(state.selectedSolutionId === solutionId) return;
+    if(state.selectedSolutionId === solutionId) {
+      setState(s => ({...s, view: 'analysis'}));
+      return;
+    }
 
     saveToHistory(state);
-    setState(s => ({...s, selectedSolutionId: solutionId, isLoading: {...s.isLoading, analysis: true}}));
+    setState(s => ({...s, selectedSolutionId: solutionId, isLoading: {...s.isLoading, analysis: true}, view: 'analysis'}));
 
     const problem = state.problems.find(p => p.id === state.selectedProblemId);
     const solution = problem?.solutions?.find(s => s.id === solutionId);
@@ -254,7 +257,7 @@ export default function PatentIdeaFlowPage() {
     setState(s => ({
       ...s,
       refinedIdea: newRefinedIdea,
-      problems: s.problems.filter(p => p.id !== state.selectedProblemId).concat(newProblems),
+      problems: s.problems.filter(p => p.id !== s.selectedProblemId).concat(newProblems),
       selectedProblemId: null,
       selectedSolutionId: null,
       isLoading: {...s.isLoading, refinement: false},
@@ -380,10 +383,16 @@ export default function PatentIdeaFlowPage() {
   };
 
   const goBack = () => {
-    if (state.history.length > 0) {
-      handleUndo();
+    if (state.view === 'analysis') {
+      setState(s => ({ ...s, view: 'solutions', selectedSolutionId: null }));
+    } else if (state.view === 'solutions') {
+      setState(s => ({ ...s, view: 'problems', selectedProblemId: null }));
+    } else if (state.view === 'problems') {
+      setState(s => ({ ...s, view: 'existing-solutions' }));
+    } else if (state.view === 'existing-solutions') {
+      setState(s => ({ ...s, view: 'idea' }));
     }
-  }
+  };
 
   const selectedProblem = state.problems.find(p => p.id === state.selectedProblemId);
   const selectedSolution = selectedProblem?.solutions?.find(s => s.id === state.selectedSolutionId);
@@ -459,6 +468,16 @@ export default function PatentIdeaFlowPage() {
           )}
 
           {state.view === 'solutions' && selectedProblem && (
+            <SolutionList
+              solutions={selectedProblem.solutions || []}
+              selectedSolutionId={state.selectedSolutionId}
+              onSelectSolution={handleSelectSolution}
+              isLoading={state.isLoading.solutions}
+              onContextMenu={handleContextMenu}
+            />
+          )}
+
+          {state.view === 'analysis' && selectedProblem && selectedSolution && (
             <>
               <SolutionList
                 solutions={selectedProblem.solutions || []}
@@ -467,16 +486,12 @@ export default function PatentIdeaFlowPage() {
                 isLoading={state.isLoading.solutions}
                 onContextMenu={handleContextMenu}
               />
-
-              {selectedSolution && (
-                <AnalysisView
-                  analysis={selectedSolution.analysis}
-                  isLoading={state.isLoading.analysis}
-                  onContextMenu={handleContextMenu}
-                />
-              )}
-
-              {selectedSolution?.analysis && (
+              <AnalysisView
+                analysis={selectedSolution.analysis}
+                isLoading={state.isLoading.analysis}
+                onContextMenu={handleContextMenu}
+              />
+               {selectedSolution?.analysis && (
                 <div className="flex justify-end pt-4">
                   <Button onClick={handleApplyChanges} disabled={state.isLoading.refinement} size="lg">
                     {state.isLoading.refinement ? "Applying..." : "Apply & Continue"}
@@ -485,7 +500,6 @@ export default function PatentIdeaFlowPage() {
               )}
             </>
           )}
-
         </div>
 
         <div className="relative h-[50vh] lg:h-full rounded-lg -mx-4 -my-4 sm:-mx-6 sm:-my-6 md:-mx-8 md:-my-8 lg:m-0">

@@ -213,7 +213,7 @@ export const PatentSummarySchema = z.object({
 export type PatentSummary = z.infer<typeof PatentSummarySchema>;
 
 
-export type View = 'idea' | 'existing-solutions' | 'problems' | 'solutions';
+export type View = 'idea' | 'existing-solutions' | 'problems' | 'solutions' | 'analysis';
 
 export interface AppState {
   idea: string;
