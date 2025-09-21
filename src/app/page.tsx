@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { AppState, Problem, Solution, ContextMenuData, OverlayData, RelatedWork, ExistingSolution } from '@/lib/types';
-import { getInitialProblemsAction, getSolutionsAction, getAnalysisAction, defineWordAction, explainWordAction, getExistingSolutionsAction } from './actions';
+import { getInitialProblemsAction, getSolutionsAction, getAnalysisAction, defineWordAction, explainWordAction, getExistingSolutionsAction, refineIdeaAction } from './actions';
 import { Header } from '@/components/patent-flow/Header';
 import { Breadcrumbs } from '@/components/patent-flow/Breadcrumbs';
 import { IdeaInput } from '@/components/patent-flow/IdeaInput';
@@ -86,6 +86,26 @@ export default function PatentIdeaFlowPage() {
       toast({ title: "Error", description: "Failed to find existing solutions.", variant: 'destructive' });
     } finally {
       setState((s) => ({ ...s, isLoading: { ...s.isLoading, existingSolutions: false } }));
+    }
+  };
+
+  const handleRefineIdea = async () => {
+    setState(s => ({...s, isLoading: {...s.isLoading, refinement: true}}));
+    try {
+      const result = await refineIdeaAction(state.idea, state.existingSolutions);
+      if (result.success) {
+        setState(s => ({
+          ...s,
+          refinedIdea: result.data.refinedIdea
+        }));
+        toast({ title: "Idea Refined", description: "Your idea has been refined based on existing solutions." });
+      } else {
+        toast({ title: "Error", description: result.error, variant: 'destructive' });
+      }
+    } catch (error) {
+      toast({ title: "Error", description: "Failed to refine idea.", variant: 'destructive' });
+    } finally {
+      setState(s => ({...s, isLoading: {...s.isLoading, refinement: false}}));
     }
   };
   
@@ -342,6 +362,8 @@ export default function PatentIdeaFlowPage() {
               onProceed={handleProceedToProblems}
               onSelectSolution={onSelectExistingSolution}
               isProcessingNextStep={state.isLoading.problems}
+              onRefineIdea={handleRefineIdea}
+              isRefining={state.isLoading.refinement}
             />
           )}
 
@@ -391,7 +413,7 @@ export default function PatentIdeaFlowPage() {
         <div className="relative h-[50vh] lg:h-full rounded-lg -mx-4 -my-4 sm:-mx-6 sm:-my-6 md:-mx-8 md:-my-8 lg:m-0">
           <Visualization />
           <div className="absolute inset-x-4 top-4 bottom-4 lg:inset-x-8 lg:top-8 lg:bottom-8 z-20 pointer-events-auto flex flex-col gap-4">
-              {state.refinedIdea && (
+              {state.refinedIdea && state.idea !== state.refinedIdea && (
                 <div className="relative p-6 rounded-lg bg-black/40 backdrop-blur-sm border border-white/10 text-white/90 shadow-2xl flex-shrink-0">
                     <ScrollArea className="h-full max-h-[30vh]">
                         <h3 className="text-lg font-headline text-primary-foreground/80 mb-4">Refined Idea</h3>

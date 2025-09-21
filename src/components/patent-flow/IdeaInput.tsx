@@ -27,7 +27,7 @@ export function IdeaInput({ idea, onIdeaChange, onStart, isLoading }: IdeaInputP
         />
       </CardContent>
       <CardFooter>
-        <Button onClick={onStart} disabled={isLoading} size="lg" className="w-full">
+        <Button onClick={onStart} disabled={isLoading || !idea.trim()} size="lg" className="w-full">
           {isLoading ? <><LoadingSpinner className="mr-2" /> Analyzing Idea...</> : 'Start Analysis'}
         </Button>
       </CardFooter>

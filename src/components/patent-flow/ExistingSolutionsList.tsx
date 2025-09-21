@@ -1,10 +1,11 @@
-import { FileText, FlaskConical, Rocket, Search } from 'lucide-react';
+import { FileText, FlaskConical, Rocket, Search, Wand2 } from 'lucide-react';
 import type { ExistingSolution } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { Button } from '../ui/button';
 import { LoadingSpinner } from '../icons';
+import { Separator } from '../ui/separator';
 
 interface ExistingSolutionsListProps {
   solutions: ExistingSolution[];
@@ -12,6 +13,8 @@ interface ExistingSolutionsListProps {
   onProceed: () => void;
   onSelectSolution: (solution: ExistingSolution) => void;
   isProcessingNextStep: boolean;
+  onRefineIdea: () => void;
+  isRefining: boolean;
 }
 
 const iconMap = {
@@ -21,7 +24,7 @@ const iconMap = {
     concept: Search,
 }
 
-export function ExistingSolutionsList({ solutions, isLoading, onProceed, onSelectSolution, isProcessingNextStep }: ExistingSolutionsListProps) {
+export function ExistingSolutionsList({ solutions, isLoading, onProceed, onSelectSolution, isProcessingNextStep, onRefineIdea, isRefining }: ExistingSolutionsListProps) {
   if (isLoading) {
     return <ExistingSolutionsListSkeleton />;
   }
@@ -62,9 +65,17 @@ export function ExistingSolutionsList({ solutions, isLoading, onProceed, onSelec
         })}
         </div>
       </CardContent>
-      <CardFooter>
+      <CardFooter className="flex-col items-stretch gap-4">
+        <Button onClick={onRefineIdea} disabled={isRefining} variant="outline" size="lg">
+          {isRefining ? <><LoadingSpinner className="mr-2" /> Refining...</> : <><Wand2 className="mr-2" /> Refine My Idea</>}
+        </Button>
+        <div className="flex items-center gap-2">
+            <Separator className="flex-1" />
+            <span className="text-xs text-muted-foreground">THEN</span>
+            <Separator className="flex-1" />
+        </div>
         <Button onClick={onProceed} disabled={isProcessingNextStep} size="lg" className="w-full">
-          {isProcessingNextStep ? <><LoadingSpinner className="mr-2" /> Working...</> : "Use these to find a better solution"}
+          {isProcessingNextStep ? <><LoadingSpinner className="mr-2" /> Working...</> : "Find Problems to Solve"}
         </Button>
       </CardFooter>
     </Card>

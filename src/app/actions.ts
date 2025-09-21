@@ -5,9 +5,20 @@ import { generatePotentialSolutions } from '@/ai/flows/generate-potential-soluti
 import { analyzeSelectedSolution } from '@/ai/flows/analyze-selected-solution';
 import { defineWord, explainWord } from '@/ai/flows/define-and-explain-word';
 import { findExistingSolutions } from '@/ai/flows/find-existing-solutions';
+import { refineIdea } from '@/ai/flows/refine-idea';
 import { Analysis, ExistingSolution, RelatedWork } from '@/lib/types';
 
 type ActionResult<T> = { success: true; data: T } | { success: false; error: string };
+
+export async function refineIdeaAction(ideaDescription: string, existingSolutions: ExistingSolution[]): Promise<ActionResult<{ refinedIdea: string }>> {
+  try {
+    const output = await refineIdea({ ideaDescription, existingSolutions });
+    return { success: true, data: { refinedIdea: output.refinedIdea } };
+  } catch (e) {
+    console.error(e);
+    return { success: false, error: 'Failed to refine the idea.' };
+  }
+}
 
 export async function getExistingSolutionsAction(ideaDescription: string): Promise<ActionResult<{ existingSolutions: ExistingSolution[] }>> {
   try {
