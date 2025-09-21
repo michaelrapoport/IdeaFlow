@@ -2,23 +2,36 @@
 
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import type { View, Problem, Solution } from '@/lib/types';
 
-export function Visualization() {
+interface VisualizationProps {
+  view: View;
+  problems: Problem[];
+  selectedProblem: Problem | null | undefined;
+  selectedSolution: Solution | null | undefined;
+}
+
+export function Visualization({ view, problems, selectedProblem, selectedSolution }: VisualizationProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+  const sceneRef = useRef<THREE.Scene | null>(null);
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const particlesRef = useRef<THREE.Points | null>(null);
+  const requestRef = useRef<number>();
 
   useEffect(() => {
-    if (!mountRef.current) return;
-    if (rendererRef.current) return; // Initialize only once
+    if (!mountRef.current || rendererRef.current) return; // Initialize only once
 
     const currentMount = mountRef.current;
     
     // Scene
     const scene = new THREE.Scene();
+    sceneRef.current = scene;
 
     // Camera
     const camera = new THREE.PerspectiveCamera(75, currentMount.clientWidth / currentMount.clientHeight, 0.1, 1000);
     camera.position.z = 5;
+    cameraRef.current = camera;
 
     // Renderer
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -28,21 +41,16 @@ export function Visualization() {
     rendererRef.current = renderer;
 
     // Particles
-    const particlesCount = 5000;
-    const positions = new Float32Array(particlesCount * 3);
-    for (let i = 0; i < particlesCount * 3; i++) {
-      positions[i] = (Math.random() - 0.5) * 10;
-    }
     const particlesGeometry = new THREE.BufferGeometry();
-    particlesGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    
     const particlesMaterial = new THREE.PointsMaterial({
       size: 0.02,
-      color: '#00BCD4',
+      sizeAttenuation: true,
+      color: new THREE.Color('#00BCD4'),
       transparent: true,
       blending: THREE.AdditiveBlending,
     });
     const particleSystem = new THREE.Points(particlesGeometry, particlesMaterial);
+    particlesRef.current = particleSystem;
     scene.add(particleSystem);
     
     // Mouse tracking
@@ -57,27 +65,29 @@ export function Visualization() {
     // Animation loop
     const clock = new THREE.Clock();
     const animate = () => {
+      requestRef.current = requestAnimationFrame(animate);
       const elapsedTime = clock.getElapsedTime();
       
-      // Update particles
-      particleSystem.rotation.y = elapsedTime * 0.1;
-
-      // Make particles react to mouse
-      camera.position.x += (mouse.x * 2 - camera.position.x) * 0.02;
-      camera.position.y += (-mouse.y * 2 - camera.position.y) * 0.02;
-      camera.lookAt(scene.position);
+      if (particlesRef.current) {
+        particlesRef.current.rotation.y = elapsedTime * 0.1;
+      }
+      
+      if (cameraRef.current) {
+        camera.position.x += (mouse.x * 2 - camera.position.x) * 0.02;
+        camera.position.y += (-mouse.y * 2 - camera.position.y) * 0.02;
+        camera.lookAt(scene.position);
+      }
 
 
       renderer.render(scene, camera);
-      requestAnimationFrame(animate);
     };
     animate();
 
     // Handle resize
     const handleResize = () => {
-      if (!currentMount || !rendererRef.current) return;
-      camera.aspect = currentMount.clientWidth / currentMount.clientHeight;
-      camera.updateProjectionMatrix();
+      if (!currentMount || !rendererRef.current || !cameraRef.current) return;
+      cameraRef.current.aspect = currentMount.clientWidth / currentMount.clientHeight;
+      cameraRef.current.updateProjectionMatrix();
       rendererRef.current.setSize(currentMount.clientWidth, currentMount.clientHeight);
     };
     window.addEventListener('resize', handleResize);
@@ -85,6 +95,9 @@ export function Visualization() {
     return () => {
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', handleMouseMove);
+      if (requestRef.current) {
+        cancelAnimationFrame(requestRef.current);
+      }
       if (currentMount && rendererRef.current) {
         currentMount.removeChild(rendererRef.current.domElement);
       }
@@ -92,6 +105,47 @@ export function Visualization() {
       rendererRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (!particlesRef.current) return;
+
+    let particleCount = 2000;
+    let color = '#888888';
+
+    switch(view) {
+        case 'idea':
+            particleCount = 1000;
+            color = '#ffffff';
+            break;
+        case 'existing-solutions':
+            particleCount = 2500;
+            color = '#00BCD4'; // Accent
+            break;
+        case 'problems':
+            particleCount = 2000 + problems.length * 200;
+            color = '#FBBF24'; // Yellow
+            break;
+        case 'solutions':
+            particleCount = 3000 + (selectedProblem?.solutions?.length || 0) * 300;
+            color = '#4ADE80'; // Green
+            break;
+        case 'analysis':
+             particleCount = 5000 + (selectedSolution?.analysis?.benefits.length || 0 + selectedSolution?.analysis?.risks.length || 0) * 400;
+             color = '#A78BFA'; // Purple
+            break;
+    }
+    
+    (particlesRef.current.material as THREE.PointsMaterial).color.set(color);
+
+    const positions = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount * 3; i++) {
+      positions[i] = (Math.random() - 0.5) * 10;
+    }
+
+    particlesRef.current.geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    particlesRef.current.geometry.attributes.position.needsUpdate = true;
+
+  }, [view, problems, selectedProblem, selectedSolution]);
   
   return (
     <div className="w-full h-full absolute inset-0">

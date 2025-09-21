@@ -1,4 +1,5 @@
 import { z } from 'genkit';
+import type { Problem, Solution, View } from '@/lib/types';
 export interface Analysis {
   benefits: string[];
   risks: string[];
